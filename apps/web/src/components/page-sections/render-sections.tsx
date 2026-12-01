@@ -193,16 +193,16 @@ export function RenderSections({
 										</div>
 									)}
 									<figure className="mx-auto max-w-[1920px]">
-										<div className="relative isolate grid overflow-hidden bg-[#252624] text-white @desktop:min-h-[clamp(360px,30cqi,440px)] @desktop:items-end">
+										<div className="relative isolate grid overflow-hidden bg-[#252624] text-white @desktop:min-h-[clamp(360px,31cqi,510px)] @desktop:items-end">
 											<SectionPhoto
 												image={section.image}
-												className="h-[220px] w-full object-cover @desktop:absolute @desktop:inset-y-0 @desktop:left-0 @desktop:h-full @desktop:w-[min(85%,900px)]"
+												className="h-[220px] w-full object-cover @desktop:absolute @desktop:inset-0 @desktop:h-full @desktop:object-[center_45%]"
 											/>
 											<div
 												aria-hidden="true"
-												className="pointer-events-none absolute inset-y-0 left-0 hidden w-[min(85%,900px)] bg-linear-to-r from-transparent from-55% to-[#252624] @desktop:block"
+												className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-transparent from-45% via-black/35 via-65% to-black/65 @desktop:block"
 											/>
-											<div className="relative -mt-3 justify-self-end bg-[#252624] px-6 py-3 @desktop:mt-0 @desktop:w-[42%] @desktop:bg-transparent @desktop:px-8 @desktop:pb-10">
+											<div className="relative -mt-10 justify-self-end bg-[#252624] px-6 py-3 @desktop:mt-0 @desktop:max-w-[45%] @desktop:bg-transparent @desktop:px-[5%] @desktop:pb-10">
 												{section.eyebrow && (
 													<Eyebrow className="mb-2">{section.eyebrow}</Eyebrow>
 												)}
@@ -211,9 +211,11 @@ export function RenderSections({
 										</div>
 										{caption}
 									</figure>
-									<div className={`${reading} pt-5 @desktop:pt-7`}>
+									<div
+										className={`${width} grid gap-4 pt-7 @desktop:grid-cols-[0.9fr_1.1fr] @desktop:gap-16 @desktop:pt-12`}
+									>
 										{section.lead && (
-											<p className="mb-4 text-[21px] leading-[1.5]">
+											<p className="max-w-[24ch] font-display text-[30px] leading-[1.18] @desktop:text-[38px]">
 												{section.lead}
 											</p>
 										)}
@@ -447,11 +449,13 @@ export function RenderSections({
 						break;
 					case "givingChoicesSection":
 						content = (
-							<div className={`${reading} py-10 @desktop:py-16`}>
+							<div
+								className={`${width} border-t border-rule py-10 @desktop:py-14`}
+							>
 								<h2 id={titleId} className={heading}>
 									<Headline text={section.headline} />
 								</h2>
-								<ul className="mt-6 divide-y divide-rule border-y border-rule">
+								<ul className="mt-6 grid gap-x-5 @tablet:grid-cols-2 @desktop:grid-cols-[repeat(auto-fit,minmax(165px,1fr))]">
 									{section.choices?.map((choice) => {
 										const nz = stegaClean(choice.country) === "NZ";
 										const currency = nz ? "NZD" : "AUD";
@@ -460,11 +464,13 @@ export function RenderSections({
 											<li key={choice._key}>
 												<NavigationLink
 													href={section.donateHref}
-													className="flex items-center justify-between gap-5 py-4 text-accent hover:underline"
+													className="flex h-full items-center justify-between gap-3 border-t border-rule py-4 text-accent hover:underline @desktop:flex-col @desktop:items-start"
 												>
 													<span>
-														<strong>{choice.label}</strong>
-														<span className="block text-sm text-muted">
+														<strong className="font-display text-xl leading-tight font-medium text-ink">
+															{choice.label}
+														</strong>
+														<span className="mt-2 block text-sm text-muted">
 															{choice.destination} ·{" "}
 															{choice.amount == null
 																? `Any amount in ${currency}`
