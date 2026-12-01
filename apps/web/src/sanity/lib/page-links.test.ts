@@ -157,3 +157,46 @@ it("resolves the same link fields in page sections and suppresses unavailable ta
 	expect(unavailable.sections[1].primaryAction.href).toBeNull();
 	expect(unavailable.sections[1].links).toHaveLength(2);
 });
+
+it("keeps local giving choices and removes the section entirely without a match", async () => {
+	const choice = {
+		label: "One year",
+		amount: 480,
+		frequency: "One-off",
+		destination: "Education",
+	};
+	const page = {
+		_type: "page",
+		slug: { current: "source" },
+		sections: [
+			{
+				_key: "gifts",
+				_type: "givingChoicesSection",
+				navigationLabel: "Give",
+				choices: [{ ...choice, _key: "au", country: "AU" }],
+			},
+		],
+	};
+	expect((await query(PAGE_QUERY, [page], "NZ")).sections).toEqual([]);
+	page.sections[0].choices.push({
+		...choice,
+		_key: "nz",
+		country: "NZ",
+		amount: 50,
+	});
+	for (const [site, amount] of [
+		["AU", 480],
+		["NZ", 50],
+	] as const) {
+		const result = await query(PAGE_QUERY, [page], site);
+		expect(result.sections[0].choices).toEqual([
+			{ ...choice, _key: site.toLowerCase(), country: site, amount },
+		]);
+	}
+	const chrome = await query(
+		SITE_CHROME_QUERY,
+		[{ ...home, header: { giveHref: "https://dfn.org.au/donate/" } }],
+		"NZ",
+	);
+	expect(chrome.header.giveHref).toBe("https://dfn.org.au/nzdonate/");
+});

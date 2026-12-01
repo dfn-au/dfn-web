@@ -115,3 +115,50 @@ describe("buildable content pages", () => {
 		expect(markup).toContain('href="https://example.org"');
 	});
 });
+
+it.each([
+	["AU", "AUD", "https://dfn.org.au/donate/"],
+	["NZ", "NZD", "https://dfn.org.au/nzdonate/"],
+] as const)(
+	"shows the local gift terms and Donate action on %s",
+	(country, currency, donateHref) => {
+		const base = {
+			country,
+			destination: "Education",
+			frequency: "Monthly",
+		} as const;
+		const markup = renderToStaticMarkup(
+			<RenderSections
+				title="Education"
+				sections={[
+					{
+						_key: "giving",
+						_type: "givingChoicesSection",
+						navigationLabel: null,
+						headline: "Give to Education",
+						donateHref,
+						choices: [
+							{
+								...base,
+								_key: "fixed",
+								label: "Ongoing support",
+								amount: 12.5,
+							},
+							{
+								...base,
+								_key: "custom",
+								label: "Choose a gift",
+								amount: null,
+								frequency: "Supporter choice",
+							},
+						],
+					},
+				]}
+			/>,
+		);
+		expect(markup).toContain(`href="${donateHref}"`);
+		expect(markup).toContain(`${currency} $12.50 · Monthly`);
+		expect(markup).toContain(`Any amount in ${currency}`);
+		expect(markup).toContain("Education · ");
+	},
+);

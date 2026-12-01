@@ -391,6 +391,43 @@ export function RenderSections({
 							</div>
 						);
 						break;
+					case "givingChoicesSection":
+						content = (
+							<div className={`${reading} py-10 @desktop:py-16`}>
+								<h2 id={titleId} className={heading}>
+									<Headline text={section.headline} />
+								</h2>
+								<ul className="mt-6 divide-y divide-rule border-y border-rule">
+									{section.choices?.map((choice) => {
+										const nz = stegaClean(choice.country) === "NZ";
+										const currency = nz ? "NZD" : "AUD";
+										const frequency = stegaClean(choice.frequency);
+										return (
+											<li key={choice._key}>
+												<NavigationLink
+													href={section.donateHref}
+													className="flex items-center justify-between gap-5 py-4 text-accent hover:underline"
+												>
+													<span>
+														<strong>{choice.label}</strong>
+														<span className="block text-sm text-muted">
+															{choice.destination} ·{" "}
+															{choice.amount == null
+																? `Any amount in ${currency}`
+																: `${currency} $${choice.amount.toLocaleString("en-AU", { minimumFractionDigits: Number.isInteger(choice.amount) ? 0 : 2 })}`}
+															{frequency !== "Supporter choice" &&
+																` · ${frequency}`}
+														</span>
+													</span>
+													<Arrow />
+												</NavigationLink>
+											</li>
+										);
+									})}
+								</ul>
+							</div>
+						);
+						break;
 					case "downloadListSection":
 						content = (
 							<div
