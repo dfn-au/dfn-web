@@ -158,9 +158,10 @@ it.each([
 			/>,
 		);
 		expect(markup).toContain(`href="${donateHref}"`);
-		expect(markup).toContain(`${currency} $12.50 · Monthly`);
+		expect(markup).toContain(`${currency} $12.50`);
 		expect(markup).toContain(`Any amount in ${currency}`);
-		expect(markup).toContain("Education · ");
+		expect(markup).toContain("Donate to Education");
+		expect(markup.match(/<a /g)).toHaveLength(1);
 	},
 );
 
