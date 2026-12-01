@@ -196,13 +196,13 @@ export function RenderSections({
 										<div className="relative isolate grid overflow-hidden bg-[#252624] text-white @desktop:min-h-[clamp(360px,31cqi,510px)] @desktop:items-end">
 											<SectionPhoto
 												image={section.image}
-												className="h-[220px] w-full object-cover @desktop:absolute @desktop:inset-0 @desktop:h-full @desktop:object-[center_50%]"
+												className="h-[220px] w-full object-cover @desktop:absolute @desktop:inset-0 @desktop:h-full @desktop:object-[center_45%]"
 											/>
 											<div
 												aria-hidden="true"
 												className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-transparent from-45% via-black/35 via-65% to-black/65 @desktop:block"
 											/>
-											<div className="relative w-full bg-[#252624] px-6 py-3 @desktop:w-auto @desktop:justify-self-end @desktop:max-w-[45%] @desktop:bg-transparent @desktop:px-[5%] @desktop:pb-10">
+											<div className="relative -mt-10 justify-self-end bg-[#252624] px-6 py-3 @desktop:mt-0 @desktop:max-w-[45%] @desktop:bg-transparent @desktop:px-[5%] @desktop:pb-10">
 												{section.eyebrow && (
 													<Eyebrow className="mb-2">{section.eyebrow}</Eyebrow>
 												)}
@@ -211,9 +211,11 @@ export function RenderSections({
 										</div>
 										{caption}
 									</figure>
-									<div className={`${reading} grid gap-4 pt-7 @desktop:pt-10`}>
+									<div
+										className={`${width} grid gap-4 pt-7 @desktop:grid-cols-[0.9fr_1.1fr] @desktop:gap-16 @desktop:pt-12`}
+									>
 										{section.lead && (
-											<p className="max-w-[32ch] font-display text-[30px] leading-[1.18] @desktop:text-[38px]">
+											<p className="max-w-[24ch] font-display text-[30px] leading-[1.18] @desktop:text-[38px]">
 												{section.lead}
 											</p>
 										)}
@@ -445,59 +447,40 @@ export function RenderSections({
 							</div>
 						);
 						break;
-					case "givingChoicesSection": {
-						const choices = section.choices ?? [];
-						const destinations = new Set(
-							choices.map((choice) => stegaClean(choice.destination)),
-						);
-						const destination =
-							destinations.size === 1 ? choices[0]?.destination : null;
+					case "givingChoicesSection":
 						content = (
 							<div
-								className={`${width} grid gap-8 border-t border-rule py-10 @desktop:grid-cols-[.8fr_1.2fr] @desktop:gap-16 @desktop:py-14`}
+								className={`${width} border-t border-rule py-10 @desktop:py-14`}
 							>
-								<div>
-									<h2 id={titleId} className={heading}>
-										<Headline text={section.headline} />
-									</h2>
-									<p className="my-4 max-w-[38ch] text-copy text-muted">
-										Choose your amount, frequency and fund on the Donate page.
-									</p>
-									<Link
-										button
-										link={{
-											href: section.donateHref,
-											label:
-												destination &&
-												stegaClean(destination) !== "Where most needed"
-													? `Donate to ${destination}`
-													: "Donate",
-										}}
-									/>
-								</div>
-								<ul className="divide-y divide-rule border-y border-rule">
-									{choices.map((choice) => {
-										const currency =
-											stegaClean(choice.country) === "NZ" ? "NZD" : "AUD";
+								<h2 id={titleId} className={heading}>
+									<Headline text={section.headline} />
+								</h2>
+								<ul className="mt-6 grid gap-x-5 @tablet:grid-cols-2 @desktop:grid-cols-[repeat(auto-fit,minmax(165px,1fr))]">
+									{section.choices?.map((choice) => {
+										const nz = stegaClean(choice.country) === "NZ";
+										const currency = nz ? "NZD" : "AUD";
 										const frequency = stegaClean(choice.frequency);
-										const amount =
-											choice.amount == null
-												? `Any amount in ${currency}`
-												: `${currency} $${choice.amount.toLocaleString("en-AU", { minimumFractionDigits: Number.isInteger(choice.amount) ? 0 : 2 })}`;
 										return (
-											<li
-												key={choice._key}
-												className="grid grid-cols-[1fr_auto] items-baseline gap-4 py-3"
-											>
-												<strong className="font-display text-xl font-medium">
-													{amount}
-												</strong>
-												<span className="text-right text-sm text-muted">
-													{choice.label}
-													{!destination && ` · ${choice.destination}`}
-													{frequency !== "Supporter choice" &&
-														` · ${frequency}`}
-												</span>
+											<li key={choice._key}>
+												<NavigationLink
+													href={section.donateHref}
+													className="flex h-full items-center justify-between gap-3 border-t border-rule py-4 text-accent hover:underline @desktop:flex-col @desktop:items-start"
+												>
+													<span>
+														<strong className="font-display text-xl leading-tight font-medium text-ink">
+															{choice.label}
+														</strong>
+														<span className="mt-2 block text-sm text-muted">
+															{choice.destination} ·{" "}
+															{choice.amount == null
+																? `Any amount in ${currency}`
+																: `${currency} $${choice.amount.toLocaleString("en-AU", { minimumFractionDigits: Number.isInteger(choice.amount) ? 0 : 2 })}`}
+															{frequency !== "Supporter choice" &&
+																` · ${frequency}`}
+														</span>
+													</span>
+													<Arrow />
+												</NavigationLink>
 											</li>
 										);
 									})}
@@ -505,7 +488,6 @@ export function RenderSections({
 							</div>
 						);
 						break;
-					}
 					case "downloadListSection":
 						content = (
 							<div
