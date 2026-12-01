@@ -154,61 +154,69 @@ export function RenderSections({
 						);
 					case "introSection": {
 						const hasPhoto = Boolean(section.image?.asset);
+						const wide = hasPhoto && section.fullWidthPhoto;
+						const beside = hasPhoto && !wide;
+						const photo = hasPhoto && (
+							<figure className={wide ? "mx-auto max-w-[1920px]" : undefined}>
+								<SectionPhoto
+									image={section.image}
+									className={`aspect-4/3 h-auto w-full object-cover object-center ${wide ? "@desktop:aspect-[2/1]" : "@desktop:aspect-[6/5]"}`}
+								/>
+								{section.image?.caption && (
+									<figcaption
+										className={`mt-3 text-sm leading-[1.6] text-muted ${wide ? width : ""}`}
+									>
+										{section.image.caption}
+									</figcaption>
+								)}
+							</figure>
+						);
 						return (
 							<section
 								id={id}
 								key={id}
-								className={`${width} pt-6 pb-10 @desktop:pt-8 @desktop:pb-12`}
+								className="pb-10 @desktop:pb-12"
 								aria-labelledby={titleId}
 							>
-								{index === 0 && <Breadcrumb title={title} wide />}
-								<div
-									className={`grid gap-5 @desktop:grid-cols-2 @desktop:gap-14 ${hasPhoto ? "items-center" : "items-start"}`}
-								>
-									<div className={hasPhoto ? undefined : "contents"}>
-										<div>
-											{section.eyebrow && (
-												<Eyebrow className="mb-5 text-accent">
-													{section.eyebrow}
-												</Eyebrow>
-											)}
-											<Heading
-												id={titleId}
-												className="font-display text-[clamp(42px,9cqi,56px)] leading-[1.04] font-medium tracking-[-1.5px] @desktop:text-[64px]"
-											>
-												<Headline text={section.headline || title} />
-												{section.accentText && (
-													<>
-														<br />
-														<span className="text-accent">
-															{section.accentText}
-														</span>
-													</>
+								{wide && photo}
+								<div className={`${width} pt-6 @desktop:pt-8`}>
+									{index === 0 && <Breadcrumb title={title} wide />}
+									<div
+										className={`grid gap-5 @desktop:grid-cols-2 @desktop:gap-14 ${beside ? "items-center" : "items-start"}`}
+									>
+										<div className={beside ? undefined : "contents"}>
+											<div>
+												{section.eyebrow && (
+													<Eyebrow className="mb-5 text-accent">
+														{section.eyebrow}
+													</Eyebrow>
 												)}
-											</Heading>
+												<Heading
+													id={titleId}
+													className="font-display text-[clamp(42px,9cqi,56px)] leading-[1.04] font-medium tracking-[-1.5px] @desktop:text-[64px]"
+												>
+													<Headline text={section.headline || title} />
+													{section.accentText && (
+														<>
+															<br />
+															<span className="text-accent">
+																{section.accentText}
+															</span>
+														</>
+													)}
+												</Heading>
+											</div>
+											<div className={beside ? "mt-6" : undefined}>
+												{section.lead && (
+													<p className="mb-5 max-w-[39ch] text-[19px] leading-[1.6] @desktop:text-[21px]">
+														{section.lead}
+													</p>
+												)}
+												<Body value={section.body} />
+											</div>
 										</div>
-										<div className={hasPhoto ? "mt-6" : undefined}>
-											{section.lead && (
-												<p className="mb-5 max-w-[39ch] text-[19px] leading-[1.6] @desktop:text-[21px]">
-													{section.lead}
-												</p>
-											)}
-											<Body value={section.body} />
-										</div>
+										{!wide && photo}
 									</div>
-									{hasPhoto && (
-										<figure>
-											<SectionPhoto
-												image={section.image}
-												className="aspect-4/3 h-auto w-full object-cover object-center @desktop:aspect-[6/5]"
-											/>
-											{section.image?.caption && (
-												<figcaption className="mt-3 text-sm leading-[1.6] text-muted">
-													{section.image.caption}
-												</figcaption>
-											)}
-										</figure>
-									)}
 								</div>
 							</section>
 						);

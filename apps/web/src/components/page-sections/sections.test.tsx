@@ -16,6 +16,7 @@ describe("buildable content pages", () => {
 			{
 				_key: "intro",
 				_type: "introSection",
+				fullWidthPhoto: null,
 				navigationLabel: null,
 				eyebrow: null,
 				body: null,
@@ -162,3 +163,43 @@ it.each([
 		expect(markup).toContain("Education · ");
 	},
 );
+
+it("places a full-width intro photo before the title and keeps the existing side layout by default", () => {
+	const intro = {
+		_type: "introSection",
+		_key: "intro",
+		headline: "Education",
+		accentText: null,
+		eyebrow: null,
+		body: null,
+		lead: null,
+		navigationLabel: null,
+		image: {
+			_type: "sectionImage",
+			alt: "Classroom",
+			caption: "Learning together",
+			asset: { _id: "image-test", url: "https://example.org/image.jpg" },
+			crop: null,
+			hotspot: null,
+		},
+	} as const;
+	for (const fullWidthPhoto of [true, false, null]) {
+		const markup = renderToStaticMarkup(
+			<RenderSections
+				title="Education"
+				sections={[{ ...intro, fullWidthPhoto }]}
+			/>,
+		);
+		expect(markup.indexOf("<figure") < markup.indexOf("<h1")).toBe(
+			Boolean(fullWidthPhoto),
+		);
+		expect(markup).toContain("Learning together");
+	}
+	const empty = renderToStaticMarkup(
+		<RenderSections
+			title="Education"
+			sections={[{ ...intro, fullWidthPhoto: true, image: null }]}
+		/>,
+	);
+	expect(empty).not.toContain("<figure");
+});

@@ -84,6 +84,12 @@ export const pageSections = [
 	section("pageTitle", "Page title", [headline]),
 	section("richTextSection", "Rich text", [body()]),
 	section("introSection", "Introduction with image", [
+		defineField({
+			name: "fullWidthPhoto",
+			title: "Full-width photo above the introduction",
+			type: "boolean",
+			initialValue: false,
+		}),
 		text("eyebrow", "Eyebrow"),
 		headline,
 		text("accentText", "Highlighted headline ending"),

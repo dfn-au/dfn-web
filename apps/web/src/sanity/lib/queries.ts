@@ -113,7 +113,7 @@ export const PAGE_QUERY = defineQuery(
       _type == "pageTitle" => {headline},
       _type == "richTextSection" => {body${RICH_TEXT_PROJECTION}},
       _type == "introSection" => {
-        eyebrow, headline, body${RICH_TEXT_PROJECTION}, accentText, lead,
+        eyebrow, headline, body${RICH_TEXT_PROJECTION}, accentText, lead, fullWidthPhoto,
         image{_type, alt, caption, crop, hotspot, asset->{_id, url}}
       },
       _type == "imageTextSection" => {
