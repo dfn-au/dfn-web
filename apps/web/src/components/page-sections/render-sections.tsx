@@ -155,20 +155,80 @@ export function RenderSections({
 					case "introSection": {
 						const hasPhoto = Boolean(section.image?.asset);
 						const wide = hasPhoto && section.fullWidthPhoto;
-						const beside = hasPhoto && !wide;
+
+						const introTitle = (
+							<Heading
+								id={titleId}
+								className="font-display text-[clamp(42px,9cqi,56px)] leading-[1.04] font-medium tracking-[-1.5px] @desktop:text-[64px]"
+							>
+								<Headline text={section.headline || title} />
+								{section.accentText && (
+									<>
+										<br />
+										<span className={wide ? "text-white" : "text-accent"}>
+											{section.accentText}
+										</span>
+									</>
+								)}
+							</Heading>
+						);
+						const caption = section.image?.caption && (
+							<figcaption
+								className={`mt-3 text-sm leading-[1.6] text-muted ${wide ? width : ""}`}
+							>
+								{section.image.caption}
+							</figcaption>
+						);
+						if (wide) {
+							return (
+								<section
+									key={id}
+									id={id}
+									aria-labelledby={titleId}
+									className="pb-10 @desktop:pb-12"
+								>
+									{index === 0 && (
+										<div className={`${width} [&_nav]:mb-0`}>
+											<Breadcrumb title={title} />
+										</div>
+									)}
+									<figure className="mx-auto max-w-[1920px]">
+										<div className="relative isolate grid overflow-hidden bg-[#252624] text-white @desktop:min-h-[clamp(360px,30cqi,440px)] @desktop:items-end">
+											<SectionPhoto
+												image={section.image}
+												className="h-[220px] w-full object-cover @desktop:absolute @desktop:inset-y-0 @desktop:left-0 @desktop:h-full @desktop:w-[min(85%,900px)]"
+											/>
+											<div
+												aria-hidden="true"
+												className="pointer-events-none absolute inset-y-0 left-0 hidden w-[min(85%,900px)] bg-linear-to-r from-transparent from-55% to-[#252624] @desktop:block"
+											/>
+											<div className="relative -mt-3 justify-self-end bg-[#252624] px-6 py-3 @desktop:mt-0 @desktop:w-[42%] @desktop:bg-transparent @desktop:px-8 @desktop:pb-10">
+												{section.eyebrow && (
+													<Eyebrow className="mb-2">{section.eyebrow}</Eyebrow>
+												)}
+												{introTitle}
+											</div>
+										</div>
+										{caption}
+									</figure>
+									<div className={`${reading} pt-5 @desktop:pt-7`}>
+										{section.lead && (
+											<p className="mb-4 text-[21px] leading-[1.5]">
+												{section.lead}
+											</p>
+										)}
+										<Body value={section.body} />
+									</div>
+								</section>
+							);
+						}
 						const photo = hasPhoto && (
-							<figure className={wide ? "mx-auto max-w-[1920px]" : undefined}>
+							<figure>
 								<SectionPhoto
 									image={section.image}
-									className={`aspect-4/3 h-auto w-full object-cover object-center ${wide ? "@desktop:aspect-[2/1]" : "@desktop:aspect-[6/5]"}`}
+									className="aspect-4/3 h-auto w-full object-cover @desktop:aspect-[6/5]"
 								/>
-								{section.image?.caption && (
-									<figcaption
-										className={`mt-3 text-sm leading-[1.6] text-muted ${wide ? width : ""}`}
-									>
-										{section.image.caption}
-									</figcaption>
-								)}
+								{caption}
 							</figure>
 						);
 						return (
@@ -178,35 +238,21 @@ export function RenderSections({
 								className="pb-10 @desktop:pb-12"
 								aria-labelledby={titleId}
 							>
-								{wide && photo}
 								<div className={`${width} pt-6 @desktop:pt-8`}>
 									{index === 0 && <Breadcrumb title={title} wide />}
 									<div
-										className={`grid gap-5 @desktop:grid-cols-2 @desktop:gap-14 ${beside ? "items-center" : "items-start"}`}
+										className={`grid gap-5 @desktop:grid-cols-2 @desktop:gap-14 ${hasPhoto ? "items-center" : "items-start"}`}
 									>
-										<div className={beside ? undefined : "contents"}>
+										<div className={hasPhoto ? undefined : "contents"}>
 											<div>
 												{section.eyebrow && (
 													<Eyebrow className="mb-5 text-accent">
 														{section.eyebrow}
 													</Eyebrow>
 												)}
-												<Heading
-													id={titleId}
-													className="font-display text-[clamp(42px,9cqi,56px)] leading-[1.04] font-medium tracking-[-1.5px] @desktop:text-[64px]"
-												>
-													<Headline text={section.headline || title} />
-													{section.accentText && (
-														<>
-															<br />
-															<span className="text-accent">
-																{section.accentText}
-															</span>
-														</>
-													)}
-												</Heading>
+												{introTitle}
 											</div>
-											<div className={beside ? "mt-6" : undefined}>
+											<div className={hasPhoto ? "mt-6" : undefined}>
 												{section.lead && (
 													<p className="mb-5 max-w-[39ch] text-[19px] leading-[1.6] @desktop:text-[21px]">
 														{section.lead}
@@ -215,7 +261,7 @@ export function RenderSections({
 												<Body value={section.body} />
 											</div>
 										</div>
-										{!wide && photo}
+										{photo}
 									</div>
 								</div>
 							</section>
