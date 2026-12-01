@@ -16,6 +16,7 @@ describe("buildable content pages", () => {
 			{
 				_key: "intro",
 				_type: "introSection",
+				fullWidthPhoto: null,
 				navigationLabel: null,
 				eyebrow: null,
 				body: null,
@@ -114,4 +115,91 @@ describe("buildable content pages", () => {
 		expect(markup).not.toContain("<h3");
 		expect(markup).toContain('href="https://example.org"');
 	});
+});
+
+it.each([
+	["AU", "AUD", "https://dfn.org.au/donate/"],
+	["NZ", "NZD", "https://dfn.org.au/nzdonate/"],
+] as const)(
+	"shows the local gift terms and Donate action on %s",
+	(country, currency, donateHref) => {
+		const base = {
+			country,
+			destination: "Education",
+			frequency: "Monthly",
+		} as const;
+		const markup = renderToStaticMarkup(
+			<RenderSections
+				title="Education"
+				sections={[
+					{
+						_key: "giving",
+						_type: "givingChoicesSection",
+						navigationLabel: null,
+						headline: "Give to Education",
+						donateHref,
+						choices: [
+							{
+								...base,
+								_key: "fixed",
+								label: "Ongoing support",
+								amount: 12.5,
+							},
+							{
+								...base,
+								_key: "custom",
+								label: "Choose a gift",
+								amount: null,
+								frequency: "Supporter choice",
+							},
+						],
+					},
+				]}
+			/>,
+		);
+		expect(markup).toContain(`href="${donateHref}"`);
+		expect(markup).toContain(`${currency} $12.50 · Monthly`);
+		expect(markup).toContain(`Any amount in ${currency}`);
+		expect(markup).toContain("Education · ");
+	},
+);
+
+it("places a full-width intro photo before the title and keeps the existing side layout by default", () => {
+	const intro = {
+		_type: "introSection",
+		_key: "intro",
+		headline: "Education",
+		accentText: null,
+		eyebrow: null,
+		body: null,
+		lead: null,
+		navigationLabel: null,
+		image: {
+			_type: "sectionImage",
+			alt: "Classroom",
+			caption: "Learning together",
+			asset: { _id: "image-test", url: "https://example.org/image.jpg" },
+			crop: null,
+			hotspot: null,
+		},
+	} as const;
+	for (const fullWidthPhoto of [true, false, null]) {
+		const markup = renderToStaticMarkup(
+			<RenderSections
+				title="Education"
+				sections={[{ ...intro, fullWidthPhoto }]}
+			/>,
+		);
+		expect(markup.indexOf("<figure") < markup.indexOf("<h1")).toBe(
+			Boolean(fullWidthPhoto),
+		);
+		expect(markup).toContain("Learning together");
+	}
+	const empty = renderToStaticMarkup(
+		<RenderSections
+			title="Education"
+			sections={[{ ...intro, fullWidthPhoto: true, image: null }]}
+		/>,
+	);
+	expect(empty).not.toContain("<figure");
 });

@@ -48,11 +48,18 @@ const linkHref = <PageField extends string, UrlField extends string>(
   }.path, ${urlField})` as const;
 const LINK_FIELDS = `label, "href": ${linkHref("page", "href")}` as const;
 
+const countryDonateHref =
+	'select($countrySite == "NZ" => "https://dfn.org.au/nzdonate/", "https://dfn.org.au/donate/")';
+const headerGiveFallback =
+	`select(!defined(giveHref) || giveHref in ["https://dfn.org.au/donate/", "https://dfn.org.au/donate"] => ${countryDonateHref}, giveHref)` as const;
+const localChoices =
+	"choices[country == $countrySite && defined(label) && defined(frequency) && defined(destination)]";
+
 const HEADER_PROJECTION = `header {
   "navigation": ${menuValue("navigation")}[]{_key, label, "href": ${linkHref("page", "href")}, headline, description,
     children[]{_key, label, "href": ${linkHref("page", "href")}, groupLabel}[defined(href)]
   }[defined(href) || count(children) > 0],
-  menuHeading, give, "giveHref": ${linkHref("givePage", 'coalesce(giveHref, "https://dfn.org.au/donate/")')}
+  menuHeading, give, "giveHref": select(defined(givePage) => ${linkHref("givePage", "null")}, ${headerGiveFallback})
 }` as const;
 
 const FOOTER_PROJECTION = `footer {
@@ -101,12 +108,12 @@ export const PAGE_QUERY = defineQuery(
     title,
     description,
     slug,
-    sections[]{
+    sections[_type != "givingChoicesSection" || count(${localChoices}) > 0]{
       _key, _type, navigationLabel,
       _type == "pageTitle" => {headline},
       _type == "richTextSection" => {body${RICH_TEXT_PROJECTION}},
       _type == "introSection" => {
-        eyebrow, headline, body${RICH_TEXT_PROJECTION}, accentText, lead,
+        eyebrow, headline, body${RICH_TEXT_PROJECTION}, accentText, lead, fullWidthPhoto,
         image{_type, alt, caption, crop, hotspot, asset->{_id, url}}
       },
       _type == "imageTextSection" => {
@@ -124,6 +131,9 @@ export const PAGE_QUERY = defineQuery(
       _type == "numberedSection" => {
         eyebrow, headline, body${RICH_TEXT_PROJECTION},
         items[]{_key, title, body${RICH_TEXT_PROJECTION}}, link{${LINK_FIELDS}}
+      },
+      _type == "givingChoicesSection" => {
+        headline, "donateHref": ${countryDonateHref}, "choices": ${localChoices}{_key, label, country, destination, amount, frequency}
       },
       _type == "downloadListSection" => {
         headline, body${RICH_TEXT_PROJECTION},
@@ -145,4 +155,6 @@ export const PAGE_QUERY = defineQuery(
 export type HomePage = NonNullable<
 	HOME_PAGE_QUERY_RESULT | StegaBranded<HOME_PAGE_QUERY_RESULT>
 >;
-export type Page = NonNullable<PAGE_QUERY_RESULT>;
+export type Page = NonNullable<
+	PAGE_QUERY_RESULT | StegaBranded<PAGE_QUERY_RESULT>
+>;

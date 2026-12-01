@@ -1,8 +1,6 @@
-import type { PAGE_QUERY_RESULT } from "@/sanity/types";
+import type { Page } from "@/sanity/lib/queries";
 
-export type PageSection = NonNullable<
-	NonNullable<PAGE_QUERY_RESULT>["sections"]
->[number];
+export type PageSection = NonNullable<Page["sections"]>[number];
 export type SectionImage = NonNullable<
 	Extract<PageSection, { _type: "introSection" }>["image"]
 >;

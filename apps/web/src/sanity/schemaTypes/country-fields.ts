@@ -2,7 +2,7 @@ import { defineField } from "sanity";
 
 import { COUNTRY_SITE_NAMES, COUNTRY_SITES } from "../../lib/country-site";
 
-const siteOptions = COUNTRY_SITES.map((site) => ({
+export const siteOptions = COUNTRY_SITES.map((site) => ({
 	title: `${COUNTRY_SITE_NAMES[site]} (${site})`,
 	value: site,
 }));

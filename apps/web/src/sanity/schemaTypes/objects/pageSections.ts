@@ -3,6 +3,7 @@ import { DocumentTextIcon } from "@sanity/icons/DocumentText";
 import { ImageIcon } from "@sanity/icons/Image";
 import { LinkIcon } from "@sanity/icons/Link";
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { siteOptions } from "../country-fields";
 import { downloadItem } from "./downloadItem";
 
 const text = (name: string, title: string) =>
@@ -83,6 +84,12 @@ export const pageSections = [
 	section("pageTitle", "Page title", [headline]),
 	section("richTextSection", "Rich text", [body()]),
 	section("introSection", "Introduction with image", [
+		defineField({
+			name: "fullWidthPhoto",
+			title: "Full-width photo above the introduction",
+			type: "boolean",
+			initialValue: false,
+		}),
 		text("eyebrow", "Eyebrow"),
 		headline,
 		text("accentText", "Highlighted headline ending"),
@@ -135,6 +142,62 @@ export const pageSections = [
 		items,
 	]),
 	section("valuesSection", "Values", [...copy, items]),
+	section("givingChoicesSection", "Giving choices", [
+		defineField({ ...headline, validation: (rule) => rule.required() }),
+		defineField({
+			name: "choices",
+			type: "array",
+			validation: (rule) => rule.required().min(1),
+			of: [
+				defineArrayMember({
+					name: "givingChoice",
+					type: "object",
+					fields: [
+						defineField({
+							name: "label",
+							type: "string",
+							validation: (rule) => rule.required(),
+						}),
+						defineField({
+							name: "country",
+							title: "Country Site",
+							type: "string",
+							options: { list: siteOptions },
+							validation: (rule) => rule.required(),
+						}),
+						defineField({
+							name: "destination",
+							type: "string",
+							options: {
+								list: [
+									"Where most needed",
+									"Education",
+									"Healthcare",
+									"Economic empowerment",
+									"Freedom from exploitation",
+								],
+							},
+							validation: (rule) => rule.required(),
+						}),
+						defineField({
+							name: "amount",
+							type: "number",
+							description:
+								"Use local dollars. Leave blank for a supporter-chosen amount.",
+							validation: (rule) => rule.positive().precision(2),
+						}),
+						defineField({
+							name: "frequency",
+							type: "string",
+							options: { list: ["Monthly", "One-off", "Supporter choice"] },
+							validation: (rule) => rule.required(),
+						}),
+					],
+					preview: { select: { title: "label", subtitle: "country" } },
+				}),
+			],
+		}),
+	]),
 	section("downloadListSection", "Download list", [
 		defineField({ ...headline, validation: (rule) => rule.required() }),
 		body(),
@@ -172,5 +235,6 @@ export const pageSectionNames = [
 	"numberedSection",
 	"valuesSection",
 	"actionSection",
+	"givingChoicesSection",
 	"downloadListSection",
 ];

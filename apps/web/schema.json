@@ -158,6 +158,147 @@
     }
   },
   {
+    "name": "givingChoicesSection",
+    "type": "type",
+    "value": {
+      "type": "object",
+      "attributes": {
+        "_type": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string",
+            "value": "givingChoicesSection"
+          }
+        },
+        "navigationLabel": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headline": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "choices": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "object",
+              "attributes": {
+                "label": {
+                  "type": "objectAttribute",
+                  "value": {
+                    "type": "string"
+                  },
+                  "optional": true
+                },
+                "country": {
+                  "type": "objectAttribute",
+                  "value": {
+                    "type": "union",
+                    "of": [
+                      {
+                        "type": "string",
+                        "value": "AU"
+                      },
+                      {
+                        "type": "string",
+                        "value": "NZ"
+                      }
+                    ]
+                  },
+                  "optional": true
+                },
+                "destination": {
+                  "type": "objectAttribute",
+                  "value": {
+                    "type": "union",
+                    "of": [
+                      {
+                        "type": "string",
+                        "value": "Where most needed"
+                      },
+                      {
+                        "type": "string",
+                        "value": "Education"
+                      },
+                      {
+                        "type": "string",
+                        "value": "Healthcare"
+                      },
+                      {
+                        "type": "string",
+                        "value": "Economic empowerment"
+                      },
+                      {
+                        "type": "string",
+                        "value": "Freedom from exploitation"
+                      }
+                    ]
+                  },
+                  "optional": true
+                },
+                "amount": {
+                  "type": "objectAttribute",
+                  "value": {
+                    "type": "number"
+                  },
+                  "optional": true
+                },
+                "frequency": {
+                  "type": "objectAttribute",
+                  "value": {
+                    "type": "union",
+                    "of": [
+                      {
+                        "type": "string",
+                        "value": "Monthly"
+                      },
+                      {
+                        "type": "string",
+                        "value": "One-off"
+                      },
+                      {
+                        "type": "string",
+                        "value": "Supporter choice"
+                      }
+                    ]
+                  },
+                  "optional": true
+                },
+                "_type": {
+                  "type": "objectAttribute",
+                  "value": {
+                    "type": "string",
+                    "value": "givingChoice"
+                  }
+                }
+              },
+              "rest": {
+                "type": "object",
+                "attributes": {
+                  "_key": {
+                    "type": "objectAttribute",
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "optional": true
+        }
+      }
+    }
+  },
+  {
     "name": "valuesSection",
     "type": "type",
     "value": {
@@ -473,6 +614,13 @@
           "type": "objectAttribute",
           "value": {
             "type": "string"
+          },
+          "optional": true
+        },
+        "fullWidthPhoto": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "boolean"
           },
           "optional": true
         },
@@ -2589,6 +2737,21 @@
                 "rest": {
                   "type": "inline",
                   "name": "actionSection"
+                }
+              },
+              {
+                "type": "object",
+                "attributes": {
+                  "_key": {
+                    "type": "objectAttribute",
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "rest": {
+                  "type": "inline",
+                  "name": "givingChoicesSection"
                 }
               },
               {

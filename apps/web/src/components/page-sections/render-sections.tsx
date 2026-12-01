@@ -154,61 +154,117 @@ export function RenderSections({
 						);
 					case "introSection": {
 						const hasPhoto = Boolean(section.image?.asset);
+						const wide = hasPhoto && section.fullWidthPhoto;
+
+						const introTitle = (
+							<Heading
+								id={titleId}
+								className="font-display text-[clamp(42px,9cqi,56px)] leading-[1.04] font-medium tracking-[-1.5px] @desktop:text-[64px]"
+							>
+								<Headline text={section.headline || title} />
+								{section.accentText && (
+									<>
+										<br />
+										<span className={wide ? "text-white" : "text-accent"}>
+											{section.accentText}
+										</span>
+									</>
+								)}
+							</Heading>
+						);
+						const caption = section.image?.caption && (
+							<figcaption
+								className={`mt-3 text-sm leading-[1.6] text-muted ${wide ? width : ""}`}
+							>
+								{section.image.caption}
+							</figcaption>
+						);
+						if (wide) {
+							return (
+								<section
+									key={id}
+									id={id}
+									aria-labelledby={titleId}
+									className="pb-10 @desktop:pb-12"
+								>
+									{index === 0 && (
+										<div className={`${width} [&_nav]:mb-0`}>
+											<Breadcrumb title={title} />
+										</div>
+									)}
+									<figure className="mx-auto max-w-[1920px]">
+										<div className="relative isolate grid overflow-hidden bg-[#252624] text-white @desktop:min-h-[clamp(360px,31cqi,510px)] @desktop:items-end">
+											<SectionPhoto
+												image={section.image}
+												className="h-[220px] w-full object-cover @desktop:absolute @desktop:inset-0 @desktop:h-full @desktop:object-[center_45%]"
+											/>
+											<div
+												aria-hidden="true"
+												className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-transparent from-45% via-black/35 via-65% to-black/65 @desktop:block"
+											/>
+											<div className="relative -mt-10 justify-self-end bg-[#252624] px-6 py-3 @desktop:mt-0 @desktop:max-w-[45%] @desktop:bg-transparent @desktop:px-[5%] @desktop:pb-10">
+												{section.eyebrow && (
+													<Eyebrow className="mb-2">{section.eyebrow}</Eyebrow>
+												)}
+												{introTitle}
+											</div>
+										</div>
+										{caption}
+									</figure>
+									<div
+										className={`${width} grid gap-4 pt-7 @desktop:grid-cols-[0.9fr_1.1fr] @desktop:gap-16 @desktop:pt-12`}
+									>
+										{section.lead && (
+											<p className="max-w-[24ch] font-display text-[30px] leading-[1.18] @desktop:text-[38px]">
+												{section.lead}
+											</p>
+										)}
+										<Body value={section.body} />
+									</div>
+								</section>
+							);
+						}
+						const photo = hasPhoto && (
+							<figure>
+								<SectionPhoto
+									image={section.image}
+									className="aspect-4/3 h-auto w-full object-cover @desktop:aspect-[6/5]"
+								/>
+								{caption}
+							</figure>
+						);
 						return (
 							<section
 								id={id}
 								key={id}
-								className={`${width} pt-6 pb-10 @desktop:pt-8 @desktop:pb-12`}
+								className="pb-10 @desktop:pb-12"
 								aria-labelledby={titleId}
 							>
-								{index === 0 && <Breadcrumb title={title} wide />}
-								<div
-									className={`grid gap-5 @desktop:grid-cols-2 @desktop:gap-14 ${hasPhoto ? "items-center" : "items-start"}`}
-								>
-									<div className={hasPhoto ? undefined : "contents"}>
-										<div>
-											{section.eyebrow && (
-												<Eyebrow className="mb-5 text-accent">
-													{section.eyebrow}
-												</Eyebrow>
-											)}
-											<Heading
-												id={titleId}
-												className="font-display text-[clamp(42px,9cqi,56px)] leading-[1.04] font-medium tracking-[-1.5px] @desktop:text-[64px]"
-											>
-												<Headline text={section.headline || title} />
-												{section.accentText && (
-													<>
-														<br />
-														<span className="text-accent">
-															{section.accentText}
-														</span>
-													</>
+								<div className={`${width} pt-6 @desktop:pt-8`}>
+									{index === 0 && <Breadcrumb title={title} wide />}
+									<div
+										className={`grid gap-5 @desktop:grid-cols-2 @desktop:gap-14 ${hasPhoto ? "items-center" : "items-start"}`}
+									>
+										<div className={hasPhoto ? undefined : "contents"}>
+											<div>
+												{section.eyebrow && (
+													<Eyebrow className="mb-5 text-accent">
+														{section.eyebrow}
+													</Eyebrow>
 												)}
-											</Heading>
+												{introTitle}
+											</div>
+											<div className={hasPhoto ? "mt-6" : undefined}>
+												{section.lead && (
+													<p className="mb-5 max-w-[39ch] text-[19px] leading-[1.6] @desktop:text-[21px]">
+														{section.lead}
+													</p>
+												)}
+												<Body value={section.body} />
+											</div>
 										</div>
-										<div className={hasPhoto ? "mt-6" : undefined}>
-											{section.lead && (
-												<p className="mb-5 max-w-[39ch] text-[19px] leading-[1.6] @desktop:text-[21px]">
-													{section.lead}
-												</p>
-											)}
-											<Body value={section.body} />
-										</div>
+										{photo}
 									</div>
-									{hasPhoto && (
-										<figure>
-											<SectionPhoto
-												image={section.image}
-												className="aspect-4/3 h-auto w-full object-cover object-center @desktop:aspect-[6/5]"
-											/>
-											{section.image?.caption && (
-												<figcaption className="mt-3 text-sm leading-[1.6] text-muted">
-													{section.image.caption}
-												</figcaption>
-											)}
-										</figure>
-									)}
 								</div>
 							</section>
 						);
@@ -388,6 +444,47 @@ export function RenderSections({
 										</div>
 									))}
 								</dl>
+							</div>
+						);
+						break;
+					case "givingChoicesSection":
+						content = (
+							<div
+								className={`${width} border-t border-rule py-10 @desktop:py-14`}
+							>
+								<h2 id={titleId} className={heading}>
+									<Headline text={section.headline} />
+								</h2>
+								<ul className="mt-6 grid gap-x-5 @tablet:grid-cols-2 @desktop:grid-cols-[repeat(auto-fit,minmax(165px,1fr))]">
+									{section.choices?.map((choice) => {
+										const nz = stegaClean(choice.country) === "NZ";
+										const currency = nz ? "NZD" : "AUD";
+										const frequency = stegaClean(choice.frequency);
+										return (
+											<li key={choice._key}>
+												<NavigationLink
+													href={section.donateHref}
+													className="flex h-full items-center justify-between gap-3 border-t border-rule py-4 text-accent hover:underline @desktop:flex-col @desktop:items-start"
+												>
+													<span>
+														<strong className="font-display text-xl leading-tight font-medium text-ink">
+															{choice.label}
+														</strong>
+														<span className="mt-2 block text-sm text-muted">
+															{choice.destination} ·{" "}
+															{choice.amount == null
+																? `Any amount in ${currency}`
+																: `${currency} $${choice.amount.toLocaleString("en-AU", { minimumFractionDigits: Number.isInteger(choice.amount) ? 0 : 2 })}`}
+															{frequency !== "Supporter choice" &&
+																` · ${frequency}`}
+														</span>
+													</span>
+													<Arrow />
+												</NavigationLink>
+											</li>
+										);
+									})}
+								</ul>
 							</div>
 						);
 						break;
