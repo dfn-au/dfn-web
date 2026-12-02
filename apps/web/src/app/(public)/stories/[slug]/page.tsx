@@ -2,8 +2,7 @@ import { notFound } from "next/navigation";
 import { PageBody } from "@/components/portable-text";
 import { NavigationLink } from "@/components/site/navigation-link";
 import type { PreviewParams } from "@/components/site/page-preview";
-import { Photo } from "@/components/site/primitives";
-import { StoryGiving } from "@/components/site/story-card";
+import { StoryGiving, StoryPhoto } from "@/components/site/story-card";
 import { getCountrySite } from "@/lib/country-site";
 import { sanityFetch } from "@/sanity/lib/live";
 import { STORY_QUERY } from "@/sanity/lib/queries";
@@ -41,7 +40,7 @@ export default async function StoryDetail({ params, searchParams }: Props) {
 			<article>
 				<h1 className="mt-8 font-display text-5xl">{story.title}</h1>
 				<p className="my-6 text-xl">{story.summary}</p>
-				<Photo image={story.image} className="my-8 w-full object-cover" />
+				<StoryPhoto image={story.image} />
 				{story.body && <PageBody value={story.body} />}
 				<StoryGiving story={story} />
 			</article>

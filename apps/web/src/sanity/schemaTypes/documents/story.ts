@@ -72,6 +72,8 @@ const eligible =
 export const featuredStory = defineField({
 	name: "featuredStory",
 	title: "Featured story",
+	description:
+		"You can preview a draft story. Publish its intended country scope before publishing this placement.",
 	type: "reference",
 	to: [{ type: "story" }],
 	options: {
@@ -86,12 +88,15 @@ export const featuredStory = defineField({
 			const sites = linkCountries(ctx.document, []);
 			const client = ctx
 				.getClient({ apiVersion: "2026-06-10" })
-				.withConfig({ perspective: "drafts", useCdn: false });
+				.withConfig({ perspective: "raw", useCdn: false });
+			const id = value._ref.replace(/^drafts\./, "");
+			const matches = await client.fetch<Array<{ eligible: boolean | null }>>(
+				`*[_id in $ids]{"eligible": ${eligible}}`,
+				{ ids: [id, `drafts.${id}`], sites },
+			);
 			return (
-				(await client.fetch<boolean>(
-					`count(*[_id == $id && ${eligible}]) > 0`,
-					{ id: value._ref, sites },
-				)) || "Choose a story available on every site showing this page."
+				(matches.length > 0 && matches.every((target) => target.eligible)) ||
+				"Choose a story whose draft and published scope cover every site showing this page."
 			);
 		}),
 });

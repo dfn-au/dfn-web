@@ -74,7 +74,7 @@ const FOOTER_PROJECTION = `footer {
 }` as const;
 
 const STORY_FIELDS =
-	`_id, title, summary, "slug":slug.current, image${HOMEPAGE_IMAGE_PROJECTION}, "tags":tags[]->{_id,title}, "donateHref":${countryDonateHref}, "choices":${localChoices}{${choiceFields}}` as const;
+	`_id, title, summary, "slug":slug.current, image{_type, alt, caption, crop, hotspot, asset->{_id, url}}, "tags":tags[]->{_id,title}, "donateHref":${countryDonateHref}, "choices":${localChoices}{${choiceFields}}` as const;
 const ELIGIBLE_STORY =
 	'_type == "story" && defined(slug.current) && $countrySite in publishingScope';
 export const STORIES_QUERY = defineQuery(

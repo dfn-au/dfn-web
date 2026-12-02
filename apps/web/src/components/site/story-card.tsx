@@ -7,6 +7,19 @@ import { Photo } from "./primitives";
 type Story =
 	| STORIES_QUERY_RESULT[number]
 	| StegaBranded<STORIES_QUERY_RESULT[number]>;
+export function StoryPhoto({ image }: { image: Story["image"] }) {
+	if (!image?.asset) return null;
+	return (
+		<figure className="my-6">
+			<Photo image={image} className="w-full object-cover" />
+			{image.caption && (
+				<figcaption className="mt-2 text-sm text-muted">
+					{image.caption}
+				</figcaption>
+			)}
+		</figure>
+	);
+}
 export function StoryGiving({ story }: { story: Story }) {
 	return (
 		<GivingChoices
@@ -18,10 +31,7 @@ export function StoryGiving({ story }: { story: Story }) {
 export function StoryCard({ story }: { story: Story }) {
 	return (
 		<article className="mx-auto w-full max-w-4xl border-t border-rule px-6 py-10">
-			<Photo
-				image={story.image}
-				className="mb-6 aspect-[3/2] w-full object-cover"
-			/>
+			<StoryPhoto image={story.image} />
 			<h2 className="font-display text-3xl">
 				<NavigationLink href={`/stories/${stegaClean(story.slug)}`}>
 					{story.title}

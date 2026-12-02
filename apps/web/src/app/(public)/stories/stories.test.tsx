@@ -27,7 +27,18 @@ const story = {
 		},
 	],
 };
+const photo = {
+	_id: "photo",
+	_type: "sanity.imageAsset",
+	url: "https://example.com/photo.jpg",
+};
 const local = {
+	image: {
+		_type: "sectionImage",
+		asset: reference(photo._id),
+		alt: "A workshop",
+		caption: "Illustrative photograph",
+	},
 	...story,
 	_id: "local",
 	slug: { current: "local" },
@@ -47,7 +58,7 @@ const education = {
 	publishingScope: ["AU", "NZ"],
 	featuredStory: reference(story._id),
 };
-const fixtures = [tag, otherTag, story, local, home, education];
+const fixtures = [tag, otherTag, story, local, home, education, photo];
 async function run(
 	query: string,
 	params: Record<string, unknown>,
@@ -67,7 +78,9 @@ vi.mock("@/sanity/lib/live", () => ({
 vi.mock("./frame", () => ({
 	StoriesFrame: ({ children }: { children: React.ReactNode }) => children,
 }));
-vi.mock("@/sanity/lib/image", () => ({ urlFor: vi.fn() }));
+vi.mock("@/sanity/lib/image", () => ({
+	urlFor: () => ({ url: () => photo.url }),
+}));
 
 describe("Stories", () => {
 	it("renders only eligible stories and giving choices, with no placeholder image", async () => {
@@ -97,6 +110,15 @@ describe("Stories", () => {
 				await Stories({ searchParams: Promise.resolve({ tag: "health" }) }),
 			);
 			expect(markup).toContain("Local narrative");
+			expect(markup).toContain("Illustrative photograph");
+			const pictured = renderToStaticMarkup(
+				await Detail({
+					params: Promise.resolve({ slug: "local" }),
+					searchParams: Promise.resolve({}),
+				}),
+			);
+			expect(pictured).toContain("<figcaption");
+			expect(pictured).toContain("Illustrative photograph");
 			expect(markup).not.toContain("Shared narrative");
 			expect(markup).not.toContain("Give to Education");
 			const detail = renderToStaticMarkup(
