@@ -55,6 +55,7 @@ const headerGiveFallback =
 const localChoices =
 	"choices[country == $countrySite && defined(label) && defined(frequency) && defined(destination)]";
 
+const choiceFields = "_key,label,country,destination,amount,frequency";
 const HEADER_PROJECTION = `header {
   "navigation": ${menuValue("navigation")}[]{_key, label, "href": ${linkHref("page", "href")}, headline, description,
     children[]{_key, label, "href": ${linkHref("page", "href")}, groupLabel}[defined(href)]
@@ -72,9 +73,26 @@ const FOOTER_PROJECTION = `footer {
   }
 }` as const;
 
+const STORY_FIELDS =
+	`_id, title, summary, "slug":slug.current, image${HOMEPAGE_IMAGE_PROJECTION}, "tags":tags[]->{_id,title}, "donateHref":${countryDonateHref}, "choices":${localChoices}{${choiceFields}}` as const;
+const ELIGIBLE_STORY =
+	'_type == "story" && defined(slug.current) && $countrySite in publishingScope';
+export const STORIES_QUERY = defineQuery(
+	`*[${ELIGIBLE_STORY}] | order(title asc, _id asc){${STORY_FIELDS}}`,
+);
+export const STORY_QUERY = defineQuery(
+	`*[${ELIGIBLE_STORY} && slug.current == $slug][0]{${STORY_FIELDS},body${RICH_TEXT_PROJECTION}}`,
+);
+// Recheck the entire placement scope in case the story scope changes later.
+const FEATURED = `"featuredStory":featuredStory->{
+ "card":select(${ELIGIBLE_STORY} &&
+ (!("AU" in coalesce(^.publishingScope, ["AU","NZ"])) || "AU" in publishingScope) &&
+ (!("NZ" in coalesce(^.publishingScope, ["AU","NZ"])) || "NZ" in publishingScope)
+ => {${STORY_FIELDS}})
+}.card` as const;
 export const HOME_PAGE_QUERY = defineQuery(
 	`*[_type == "homePage" && _id == "${HOME_PAGE_DOCUMENT_ID}"][0]{
-    _id, title, description,
+    _id, title, description, ${FEATURED},
     hero { eyebrow, headline, description, actionLabel, photograph ${HOMEPAGE_IMAGE_PROJECTION} },
     introduction { eyebrow, headline, description },
     areas[] { _key, _type, label, headline, body, actionLabel, contentType,
@@ -107,7 +125,7 @@ export const PAGE_QUERY = defineQuery(
     _id,
     title,
     description,
-    slug,
+    slug, ${FEATURED},
     sections[_type != "givingChoicesSection" || count(${localChoices}) > 0]{
       _key, _type, navigationLabel,
       _type == "pageTitle" => {headline},
@@ -133,7 +151,7 @@ export const PAGE_QUERY = defineQuery(
         items[]{_key, title, body${RICH_TEXT_PROJECTION}}, link{${LINK_FIELDS}}
       },
       _type == "givingChoicesSection" => {
-        headline, "donateHref": ${countryDonateHref}, "choices": ${localChoices}{_key, label, country, destination, amount, frequency}
+        headline, "donateHref": ${countryDonateHref}, "choices": ${localChoices}{${choiceFields}}
       },
       _type == "downloadListSection" => {
         headline, body${RICH_TEXT_PROJECTION},

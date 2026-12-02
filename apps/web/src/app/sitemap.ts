@@ -19,16 +19,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		},
 	);
 
-	return pages
+	const paths = pages
 		.filter(
-			({ path }) =>
-				// Page slugs use lowercase words joined by hyphens. Reserved routes
+			({ path, isStory }) =>
+				// Public slugs use lowercase words joined by hyphens. Reserved routes
 				// belong to admin, APIs or analytics even if a CMS import uses them.
 				path !== null &&
-				/^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(path) &&
-				!["/admin", "/api", "/ingest"].includes(path),
+				(isStory
+					? /^\/stories\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path)
+					: /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(path)) &&
+				!["/admin", "/api", "/ingest", "/stories"].includes(path),
 		)
-		.map(({ path }) => ({
-			url: `${COUNTRY_SITE_ORIGINS[countrySite]}${path}`,
-		}));
+		.flatMap(({ path }) => (path ? [path] : []));
+	if (paths.some((path) => path.startsWith("/stories/")))
+		paths.push("/stories");
+	return paths.map((path) => ({
+		url: `${COUNTRY_SITE_ORIGINS[countrySite]}${path}`,
+	}));
 }

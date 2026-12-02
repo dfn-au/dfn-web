@@ -10,6 +10,7 @@ import {
 	Programme,
 } from "@/components/site/programmes";
 import { Signup } from "@/components/site/signup";
+import { StoryCard } from "../site/story-card";
 import { areaAnchor, type HomepageContent } from "./content";
 import { SiteHeader } from "./site-header";
 
@@ -72,8 +73,12 @@ export function Homepage({ content }: { content: HomepageContent }) {
 						/>
 					);
 				})}
-				{content.featuredExample && (
-					<Evidence content={content.featuredExample} href="#" />
+				{content.featuredStory ? (
+					<StoryCard story={content.featuredStory} />
+				) : (
+					content.featuredExample && (
+						<Evidence content={content.featuredExample} href="#" />
+					)
 				)}
 				{content.involvement && <Involvement content={content.involvement} />}
 				{content.signup && <Signup content={content.signup} />}

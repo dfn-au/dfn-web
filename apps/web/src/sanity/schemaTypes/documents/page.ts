@@ -1,8 +1,8 @@
 import { DocumentTextIcon } from "@sanity/icons/DocumentText";
 import { defineArrayMember, defineField, defineType } from "sanity";
-
 import { describeScope, pagePublishingScope } from "../country-fields";
 import { pageSectionNames } from "../objects/pageSections";
+import { featuredStory } from "./story";
 
 export const page = defineType({
 	name: "page",
@@ -16,6 +16,7 @@ export const page = defineType({
 		],
 	},
 	fields: [
+		featuredStory,
 		defineField({
 			name: "title",
 			title: "Title",
@@ -34,7 +35,7 @@ export const page = defineType({
 					if (!slug?.current) return true;
 					if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug.current))
 						return "Use a single path such as privacy or our-story.";
-					if (["admin", "api"].includes(slug.current))
+					if (["admin", "api", "stories"].includes(slug.current))
 						return "This path is reserved by the website.";
 					return true;
 				}),

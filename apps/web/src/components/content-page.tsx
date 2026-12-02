@@ -2,6 +2,7 @@ import { Footer } from "@/components/site/footer";
 import type { Page, SiteChrome } from "@/sanity/lib/queries";
 import { SiteHeader } from "./homepage/site-header";
 import { RenderSections } from "./page-sections/render-sections";
+import { StoryCard } from "./site/story-card";
 
 export function ContentPage({
 	page,
@@ -23,6 +24,7 @@ export function ContentPage({
 					title={page.title ?? ""}
 					sections={page.sections ?? []}
 				/>
+				{page.featuredStory && <StoryCard story={page.featuredStory} />}
 			</main>
 			{chrome?.footer && <Footer content={chrome.footer} homepagePath="/" />}
 		</>
