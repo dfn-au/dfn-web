@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
+import { RenderSections } from "@/components/page-sections/render-sections";
 import { PageBody } from "@/components/portable-text";
 import { NavigationLink } from "@/components/site/navigation-link";
 import type { PreviewParams } from "@/components/site/page-preview";
-import { StoryGiving, StoryPhoto } from "@/components/site/story-card";
+import { StoryGiving } from "@/components/site/story-card";
 import { getCountrySite } from "@/lib/country-site";
 import { sanityFetch } from "@/sanity/lib/live";
 import { STORY_QUERY } from "@/sanity/lib/queries";
@@ -36,13 +37,34 @@ export default async function StoryDetail({ params, searchParams }: Props) {
 	if (!story) notFound();
 	return (
 		<StoriesFrame options={options}>
-			<NavigationLink href="/stories">All stories</NavigationLink>
 			<article>
-				<h1 className="mt-8 font-display text-5xl">{story.title}</h1>
-				<p className="my-6 text-xl">{story.summary}</p>
-				<StoryPhoto image={story.image} />
-				{story.body && <PageBody value={story.body} />}
-				<StoryGiving story={story} />
+				<RenderSections
+					title={story.title || "Story"}
+					sections={[
+						{
+							_type: "introSection",
+							_key: "story-intro",
+							navigationLabel: null,
+							eyebrow: null,
+							headline: story.title,
+							accentText: null,
+							lead: story.summary,
+							body: null,
+							image: story.image,
+							fullWidthPhoto: true,
+						},
+					]}
+				/>
+				<div className="mx-auto max-w-[720px] px-6 pb-16">
+					{story.body && <PageBody value={story.body} />}
+					<StoryGiving story={story} />
+					<NavigationLink
+						className="mt-8 inline-flex underline"
+						href="/stories"
+					>
+						All stories
+					</NavigationLink>
+				</div>
 			</article>
 		</StoriesFrame>
 	);

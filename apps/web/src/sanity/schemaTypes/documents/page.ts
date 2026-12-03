@@ -26,6 +26,8 @@ export const page = defineType({
 		defineField({
 			name: "slug",
 			title: "Slug",
+			description:
+				"Use stories to edit the content blocks above the Stories listing.",
 			type: "slug",
 			options: {
 				source: "title",
@@ -35,7 +37,7 @@ export const page = defineType({
 					if (!slug?.current) return true;
 					if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug.current))
 						return "Use a single path such as privacy or our-story.";
-					if (["admin", "api", "stories"].includes(slug.current))
+					if (["admin", "api"].includes(slug.current))
 						return "This path is reserved by the website.";
 					return true;
 				}),

@@ -25,7 +25,7 @@ export async function StoriesFrame({
 			<div className="mx-auto max-w-[1920px] px-2.5 @desktop:px-frame">
 				<SiteHeader content={chrome?.header} activePage="stories" />
 			</div>
-			<main id="dh-main" className="mx-auto max-w-4xl px-6 py-16 text-ink">
+			<main id="dh-main" className="text-ink">
 				{children}
 			</main>
 			{chrome?.footer && <Footer content={chrome.footer} homepagePath="/" />}

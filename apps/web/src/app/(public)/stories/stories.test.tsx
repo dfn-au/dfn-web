@@ -58,7 +58,22 @@ const education = {
 	publishingScope: ["AU", "NZ"],
 	featuredStory: reference(story._id),
 };
-const fixtures = [tag, otherTag, story, local, home, education, photo];
+const listing = {
+	...education,
+	_id: "listing",
+	slug: { current: "stories" },
+	title: "Stories",
+	sections: [
+		{
+			_key: "intro",
+			_type: "introSection",
+			headline: "Stories from our work",
+			fullWidthPhoto: true,
+			image: local.image,
+		},
+	],
+};
+const fixtures = [listing, tag, otherTag, story, local, home, education, photo];
 async function run(
 	query: string,
 	params: Record<string, unknown>,
@@ -92,7 +107,10 @@ describe("Stories", () => {
 			expect(markup).toContain("Shared narrative");
 			expect(markup).not.toContain("Local narrative");
 			expect(markup).toContain("Give to Education");
-			expect(markup).not.toContain("<img");
+			expect(markup).toContain("Stories from our work");
+			expect(markup).toContain("<figcaption");
+			expect(markup.match(/<img /g)).toHaveLength(1);
+			expect(markup.split("<article")[1]).not.toContain("<img");
 			await expect(
 				Detail({
 					params: Promise.resolve({ slug: "local" }),
