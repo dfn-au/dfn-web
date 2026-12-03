@@ -57,9 +57,13 @@ export default async function StoryDetail({ params, searchParams }: Props) {
 				/>
 				<div className="mx-auto max-w-[720px] px-6 pb-16">
 					{story.body && <PageBody value={story.body} />}
-					<StoryGiving story={story} />
+					{Boolean(story.choices?.length) && (
+						<div className="mt-8 border-t border-rule pt-3">
+							<StoryGiving story={story} />
+						</div>
+					)}
 					<NavigationLink
-						className="mt-8 inline-flex underline"
+						className="mt-6 inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4"
 						href="/stories"
 					>
 						All stories

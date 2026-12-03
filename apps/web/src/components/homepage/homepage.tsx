@@ -74,7 +74,7 @@ export function Homepage({ content }: { content: HomepageContent }) {
 					);
 				})}
 				{content.featuredStory ? (
-					<StoryCard story={content.featuredStory} />
+					<StoryCard featured story={content.featuredStory} />
 				) : (
 					content.featuredExample && (
 						<Evidence content={content.featuredExample} href="#" />

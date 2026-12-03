@@ -8,6 +8,9 @@ import { sanityFetch } from "@/sanity/lib/live";
 import { PAGE_QUERY, STORIES_QUERY } from "@/sanity/lib/queries";
 import { StoriesFrame } from "./frame";
 
+const filterClass = (selected: boolean) =>
+	`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium ${selected ? "border-ink bg-ink text-page" : "border-rule text-muted hover:border-ink hover:text-ink"}`;
+
 export const metadata = { title: "Stories | Dignity Freedom Network" };
 export default async function Stories({
 	searchParams,
@@ -54,15 +57,15 @@ export default async function Stories({
 							]
 				}
 			/>
-			<div className="mx-auto max-w-4xl px-6 pb-16">
+			<div className="mx-auto w-[calc(100%-48px)] max-w-reading pb-16 @desktop:w-[calc(100%-116px)]">
 				<nav
 					aria-label="Filter stories by focus area"
-					className="my-8 flex flex-wrap gap-4"
+					className="mb-8 flex flex-wrap items-center gap-2"
 				>
 					<NavigationLink
 						href="/stories"
 						aria-current={!options.tag ? "true" : undefined}
-						className={!options.tag ? "font-bold underline" : ""}
+						className={filterClass(!options.tag)}
 					>
 						All stories
 					</NavigationLink>
@@ -70,16 +73,18 @@ export default async function Stories({
 						<NavigationLink
 							key={id}
 							aria-current={options.tag === id ? "true" : undefined}
-							className={options.tag === id ? "font-bold underline" : ""}
+							className={filterClass(options.tag === id)}
 							href={`/stories?tag=${encodeURIComponent(id)}`}
 						>
 							{title}
 						</NavigationLink>
 					))}
 				</nav>
-				{visible.map((story) => (
-					<StoryCard key={story._id} story={story} />
-				))}
+				<div className="grid gap-x-12 gap-y-6 @tablet:grid-cols-2">
+					{visible.map((story) => (
+						<StoryCard key={story._id} story={story} />
+					))}
+				</div>
 				{!visible.length && <p>No stories match this filter.</p>}
 			</div>
 		</StoriesFrame>

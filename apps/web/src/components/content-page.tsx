@@ -24,7 +24,9 @@ export function ContentPage({
 					title={page.title ?? ""}
 					sections={page.sections ?? []}
 				/>
-				{page.featuredStory && <StoryCard story={page.featuredStory} />}
+				{page.featuredStory && (
+					<StoryCard featured story={page.featuredStory} />
+				)}
 			</main>
 			{chrome?.footer && <Footer content={chrome.footer} homepagePath="/" />}
 		</>
