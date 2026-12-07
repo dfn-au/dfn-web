@@ -10,6 +10,7 @@ import {
 } from "@/components/site/primitives";
 import { urlFor } from "@/sanity/lib/image";
 import { PageBody } from "../portable-text";
+import { GivingChoices } from "../site/giving-choices";
 import { DownloadList } from "./download-list";
 import type { PageSection, SectionImage, SectionLink } from "./types";
 
@@ -455,36 +456,10 @@ export function RenderSections({
 								<h2 id={titleId} className={heading}>
 									<Headline text={section.headline} />
 								</h2>
-								<ul className="mt-6 grid gap-x-5 @tablet:grid-cols-2 @desktop:grid-cols-[repeat(auto-fit,minmax(165px,1fr))]">
-									{section.choices?.map((choice) => {
-										const nz = stegaClean(choice.country) === "NZ";
-										const currency = nz ? "NZD" : "AUD";
-										const frequency = stegaClean(choice.frequency);
-										return (
-											<li key={choice._key}>
-												<NavigationLink
-													href={section.donateHref}
-													className="flex h-full items-center justify-between gap-3 border-t border-rule py-4 text-accent hover:underline @desktop:flex-col @desktop:items-start"
-												>
-													<span>
-														<strong className="font-display text-xl leading-tight font-medium text-ink">
-															{choice.label}
-														</strong>
-														<span className="mt-2 block text-sm text-muted">
-															{choice.destination} ·{" "}
-															{choice.amount == null
-																? `Any amount in ${currency}`
-																: `${currency} $${choice.amount.toLocaleString("en-AU", { minimumFractionDigits: Number.isInteger(choice.amount) ? 0 : 2 })}`}
-															{frequency !== "Supporter choice" &&
-																` · ${frequency}`}
-														</span>
-													</span>
-													<Arrow />
-												</NavigationLink>
-											</li>
-										);
-									})}
-								</ul>
+								<GivingChoices
+									choices={section.choices}
+									href={section.donateHref}
+								/>
 							</div>
 						);
 						break;

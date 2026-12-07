@@ -1,8 +1,8 @@
 import { DocumentTextIcon } from "@sanity/icons/DocumentText";
 import { defineArrayMember, defineField, defineType } from "sanity";
-
 import { describeScope, pagePublishingScope } from "../country-fields";
 import { pageSectionNames } from "../objects/pageSections";
+import { featuredStory } from "./story";
 
 export const page = defineType({
 	name: "page",
@@ -16,6 +16,7 @@ export const page = defineType({
 		],
 	},
 	fields: [
+		featuredStory,
 		defineField({
 			name: "title",
 			title: "Title",
@@ -25,6 +26,8 @@ export const page = defineType({
 		defineField({
 			name: "slug",
 			title: "Slug",
+			description:
+				"Use stories to edit the content blocks above the Stories listing.",
 			type: "slug",
 			options: {
 				source: "title",
