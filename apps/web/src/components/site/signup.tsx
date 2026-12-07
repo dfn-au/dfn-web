@@ -36,7 +36,7 @@ export function Signup({
 			<div className="min-w-0">
 				{form && widgetId ? (
 					<div className="-mx-4 @desktop:mx-0">
-						<SignupFrame src={form.href} widgetId={widgetId} />
+						<SignupFrame key={form.href} src={form.href} widgetId={widgetId} />
 					</div>
 				) : (
 					<p>Newsletter signup is temporarily unavailable.</p>
