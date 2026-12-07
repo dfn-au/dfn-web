@@ -2,6 +2,14 @@
 
 The homepage embeds the Fundraiz form selected by `FUNDRAIZ_NEWSLETTER_WIDGET_ID`. The same form opens through the link below it when a visitor cannot use the embed. Fundraiz handles contact details, confirmation and newsletter preferences. When the ID is unset, the homepage displays an unavailable message.
 
+## Match the homepage
+
+The signup section uses the charcoal palette. Fundraiz serves the form from its own domain, so configure these styles on each widget.
+
+- Under **Layout**, choose **Custom**. Put first and last name on the first row and email on its own row. Keep field labels visible and turn off **Show heading**. The homepage already supplies the heading and description.
+- Under **Branding**, use DM Sans for the form and button. Set **Background** to `#1b1a19`, **Question Color** to `#f3eee7` and **Answer Color** to `#1b1a19` for dark text inside the white inputs.
+- Use **Sign up** for the button, with `#b43a13` for the primary and button colours, white button text, and zero for both corner radii.
+
 ## Configure the form and notification inbox
 
 1. In Fundraiz, open **Settings → Contact Forms**. Use a dedicated widget for local testing and a separate widget for live signups.
