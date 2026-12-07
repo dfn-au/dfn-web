@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HOME_PAGE_QUERY_RESULT } from "@/sanity/types";
 import type { AreaContent, HomepageImage } from "./content";
 import { Homepage } from "./homepage";
@@ -112,6 +112,35 @@ function contentWithImages() {
 }
 
 describe("Sanity homepage", () => {
+	beforeEach(() => vi.stubEnv("FUNDRAIZ_NEWSLETTER_WIDGET_ID", ""));
+	afterEach(() => vi.unstubAllEnvs());
+
+	it.each([
+		["AU", "https://dfn.org.au/"],
+		["NZ", "https://dfn.org.nz/"],
+	])(
+		"embeds the configured newsletter widget for the %s homepage",
+		(country, source) => {
+			vi.stubEnv("COUNTRY_SITE", country);
+			vi.stubEnv("FUNDRAIZ_NEWSLETTER_WIDGET_ID", "test-widget");
+			const markup = renderToStaticMarkup(
+				<Homepage content={contentWithImages()} />,
+			);
+			const url = `https://www.fundraiz.ai/cf/test-widget?page_url=${encodeURIComponent(source)}`;
+			expect(markup).toContain(`src="${url}"`);
+			expect(markup).not.toContain(`href="${url}"`);
+		},
+	);
+
+	it("keeps the signup anchor and explains when the widget is unavailable", () => {
+		const markup = renderToStaticMarkup(
+			<Homepage content={contentWithImages()} />,
+		);
+		expect(markup).toContain('id="dh-signup"');
+		expect(markup).toContain("Newsletter signup is temporarily unavailable.");
+		expect(markup).not.toContain("fundraiz.ai/cf/");
+	});
+
 	it("renders an incomplete draft with missing sections and image hotspot coordinates", () => {
 		const content = contentWithImages();
 		const markup = renderToStaticMarkup(

@@ -141,8 +141,7 @@ The selection persists alongside headings, button colours and palettes through
 refresh, public links and hidden controls. Omitting `body` uses Andada; `?body=current` restores DM Sans.
 
 Unfinished page links are `#`; Privacy is connected to `/privacy`. In-page navigation and phone/email links work.
-Signup verifies Turnstile on the server and logs accepted details; it does not
-create a newsletter subscription yet. See [signup setup](../site/signup.md).
+Fundraiz handles newsletter signup, confirmation and unsubscribe. See [signup setup](../site/signup.md).
 
 See [general content pages](../page-sections/README.md) for section editing and
 content provenance. One-off development imports are not kept in the repository.
@@ -157,8 +156,7 @@ authored content changes.
 
 **Buttons and small labels** compares Original with **Vinyl uppercase**
 (`?labels=vinyl`). Only action buttons marked by `brand-action` and small section
-labels marked by `data-brand-label` participate. This includes Give and newsletter
-Sign up, but excludes menu controls, navigation links, form labels and prose.
+labels marked by `data-brand-label` participate. This includes Give. Fundraiz controls the form inside its embedded widget.
 Vinyl uses its supplied regular face, uppercase and 0.025em tracking. Small labels
 use 13px for readability; button sizes remain unchanged. This comparison is
 independent of heading and body fonts and survives navigation and collapse.
