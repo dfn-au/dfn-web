@@ -41,18 +41,13 @@ export function Signup({
 				) : (
 					<p>Newsletter signup is temporarily unavailable.</p>
 				)}
-				<div className="mx-auto flex max-w-[520px] flex-wrap items-center gap-x-5 text-sm text-muted underline underline-offset-4">
+				<div className="mx-auto max-w-[520px]">
 					<NavigationLink
 						href="/privacy"
-						className="inline-flex min-h-11 items-center"
+						className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4"
 					>
 						Privacy policy
 					</NavigationLink>
-					{form && (
-						<a className="inline-flex min-h-11 items-center" href={form.href}>
-							Open form separately
-						</a>
-					)}
 				</div>
 			</div>
 		</section>

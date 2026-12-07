@@ -128,7 +128,7 @@ describe("Sanity homepage", () => {
 			);
 			const url = `https://www.fundraiz.ai/cf/test-widget?page_url=${encodeURIComponent(source)}`;
 			expect(markup).toContain(`src="${url}"`);
-			expect(markup).toContain(`href="${url}"`);
+			expect(markup).not.toContain(`href="${url}"`);
 		},
 	);
 

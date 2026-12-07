@@ -1,6 +1,6 @@
 # Newsletter signup
 
-The homepage embeds the Fundraiz form selected by `FUNDRAIZ_NEWSLETTER_WIDGET_ID`. The same form opens through the link below it when a visitor cannot use the embed. Fundraiz handles contact details, confirmation and newsletter preferences. When the ID is unset, the homepage displays an unavailable message.
+The homepage embeds the Fundraiz form selected by `FUNDRAIZ_NEWSLETTER_WIDGET_ID`. Fundraiz handles contact details, confirmation and newsletter preferences. When the ID is unset, the homepage displays an unavailable message.
 
 ## Match the homepage
 
@@ -18,4 +18,4 @@ The signup section uses the charcoal palette. Fundraiz serves the form from its 
 4. Copy the ID after `/cf/` in the widget’s embed URL. Set it in `apps/web/.env.local` for development, or in the corresponding Country Site deployment for live signups. Restart the local app or redeploy after changing the ID. Mailbox changes take effect in Fundraiz for every site using that widget.
 5. Set the test widget to **Active** during local signup tests and return it to **Inactive** afterwards. An active widget can also accept submissions at its Fundraiz URL.
 
-The embed and the direct link pass Fundraiz the canonical homepage URL for the deployment’s `COUNTRY_SITE`. Fundraiz records this as the source page, including when AU and NZ share a live widget.
+The embed passes Fundraiz the canonical homepage URL for the deployment’s `COUNTRY_SITE`. Fundraiz records this as the source page, including when AU and NZ share a live widget.
