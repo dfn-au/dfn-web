@@ -58,6 +58,12 @@ const section = (
 			},
 		},
 	});
+// Home's optional Impact figures block can be left holding only its type once
+// an editor clears every field. It shows nothing, so it must not block
+// publishing Home; any content in the block makes its required fields apply.
+function isEmptyBlock(parent: unknown) {
+	return Object.keys(parent ?? {}).every((key) => key.startsWith("_"));
+}
 export const pageSections = [
 	downloadItem,
 	defineType({
@@ -203,7 +209,14 @@ export const pageSections = [
 	]),
 	section("impactFiguresSection", "Impact figures", [
 		text("eyebrow", "Eyebrow"),
-		defineField({ ...headline, validation: (rule) => rule.required() }),
+		defineField({
+			...headline,
+			validation: (rule) =>
+				rule.custom(
+					(value, { parent }) =>
+						isEmptyBlock(parent) || Boolean(value) || "Add a headline.",
+				),
+		}),
 		body(),
 		defineField({
 			name: "figures",
@@ -212,7 +225,15 @@ export const pageSections = [
 			description:
 				"Select figures from Impact figures. Edit a figure there to change it everywhere it appears.",
 			of: [scopedReference({ type: "impactFigure", noun: "figure" })],
-			validation: (rule) => rule.required().min(1).unique(),
+			validation: (rule) =>
+				rule
+					.unique()
+					.custom(
+						(value, { parent }) =>
+							isEmptyBlock(parent) ||
+							Boolean(value?.length) ||
+							"Select at least one figure.",
+					),
 		}),
 		link("link", "Link"),
 	]),

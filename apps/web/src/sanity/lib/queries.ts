@@ -56,12 +56,13 @@ const localChoices =
 	"choices[country == $countrySite && defined(label) && defined(frequency) && defined(destination)]";
 
 // A site shows a figure only when the figure's own scope includes it, and only
-// with everything a visitor needs to judge it. Placement validation keeps both
-// sites of a shared spot in step; this check still holds if a figure's scope
-// is narrowed after the spot was published.
+// with everything a visitor needs to judge it, including a kind it can label
+// (IMPACT_FIGURE_KINDS). Placement validation keeps both sites of a shared spot
+// in step; this check still holds if a figure's scope is narrowed after the
+// spot was published.
 const shownFigures = <Path extends string>(path: Path) =>
 	`(${path}[]->)[$countrySite in publishingScope &&
-  defined(kind) && defined(value) && defined(wording) && defined(period) && defined(source)]` as const;
+  kind in ["need", "result"] && defined(value) && defined(wording) && defined(period) && defined(source)]` as const;
 const IMPACT_FIGURES_FIELDS =
 	`eyebrow, headline, body${RICH_TEXT_PROJECTION}, link{${LINK_FIELDS}},
   "figures": ${shownFigures("figures")}{_id, kind, value, wording, period, source, sourceUrl}` as const;

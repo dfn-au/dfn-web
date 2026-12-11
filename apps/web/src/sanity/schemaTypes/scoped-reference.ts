@@ -36,7 +36,7 @@ export function scopedReference({
 			rule.custom(async (reference, context) => {
 				if (!reference?._ref) return true;
 				const sites = linkCountries(context.document, []);
-				const id = reference._ref.replace(/^drafts\./, "");
+				const id = reference._ref;
 				const versions = await context
 					.getClient({ apiVersion: "2026-06-10" })
 					.withConfig({ perspective: "raw", useCdn: false })

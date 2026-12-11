@@ -98,6 +98,23 @@ describe("Impact figure", () => {
 	});
 });
 
+describe("Home impact figures block", () => {
+	const homeErrors = async (impact: Record<string, unknown>) =>
+		(await errors({ _type: "homePage", impact }))
+			.filter((marker) => marker.path[0] === "impact")
+			.map((marker) => marker.path.join("."));
+
+	it("does not block publishing Home once every field is cleared", async () => {
+		expect(await homeErrors({ _type: "impactFiguresSection" })).toEqual([]);
+	});
+
+	it("requires a headline and a figure once the block has content", async () => {
+		expect(
+			await homeErrors({ _type: "impactFiguresSection", eyebrow: "Impact" }),
+		).toEqual(["impact.headline", "impact.figures"]);
+	});
+});
+
 describe("Impact figure placement", () => {
 	it.each([
 		["a shared page", { publishingScope: ["AU", "NZ"] }, ["shared"]],

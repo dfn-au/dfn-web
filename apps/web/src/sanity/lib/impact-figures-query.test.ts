@@ -1,6 +1,7 @@
 import { evaluate, parse } from "groq-js";
 import { describe, expect, it } from "vitest";
 import type { CountrySite } from "@/lib/country-site";
+import { IMPACT_FIGURE_KINDS } from "@/lib/impact-figures";
 import type { HOME_PAGE_QUERY_RESULT, PAGE_QUERY_RESULT } from "../types";
 import { HOME_PAGE_QUERY, PAGE_QUERY } from "./queries";
 
@@ -103,6 +104,17 @@ describe("impact figures in public queries", () => {
 		]);
 		expect(figureIds(page)).toEqual({ mixed: ["au"], "au-only": ["au"] });
 	});
+
+	it.each(IMPACT_FIGURE_KINDS.map(({ value }) => value))(
+		"shows a %s figure and never a figure without a label",
+		async (kind) => {
+			const page = await fetchPage("AU", [
+				figure("shared", ["AU", "NZ"], { kind }),
+				figure("au", ["AU"], { kind: "other" }),
+			]);
+			expect(figureIds(page)).toEqual({ mixed: ["shared"] });
+		},
+	);
 
 	it("shows one edited figure the same way on every page that selects it", async () => {
 		const edited = [
