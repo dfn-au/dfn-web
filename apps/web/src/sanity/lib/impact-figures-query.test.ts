@@ -145,6 +145,19 @@ describe("impact figures in public queries", () => {
 		});
 	});
 
+	it.each([undefined, []])(
+		"leaves Home without figures when it has no block (%o)",
+		async (impact) => {
+			const result = await evaluate(parse(HOME_PAGE_QUERY), {
+				dataset: [{ _id: "homePage", _type: "homePage", impact }],
+				params: { countrySite: "AU" },
+			});
+			expect(
+				((await result.get()) as HOME_PAGE_QUERY_RESULT)?.impact,
+			).toBeNull();
+		},
+	);
+
 	it("leaves Home without figures when none are in the site's scope", async () => {
 		expect(
 			(await fetchHome("NZ", [figure("shared", ["AU"])]))?.impact,
