@@ -93,7 +93,7 @@ export const HOME_PAGE_QUERY = defineQuery(
       photograph ${HOMEPAGE_IMAGE_PROJECTION},
       pathways[] { _key, title, description }
     },
-    "impact": select(count(${shownFigures("impact.figures")}) > 0 => impact{${IMPACT_FIGURES_FIELDS}}),
+    "impact": impact[count(${shownFigures("figures")}) > 0][0]{${IMPACT_FIGURES_FIELDS}},
     featuredExample { eyebrow, headline, body, actionLabel },
     involvement { eyebrow, headline, actionLabel, opportunities[] { _key, title, description, actionLabel } },
     signup { eyebrow, headline, description, actionLabel },

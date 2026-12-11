@@ -51,10 +51,15 @@ export const homePage = defineType({
 		defineField({
 			name: "impact",
 			title: "Impact figures",
-			type: "impactFiguresSection",
+			// A list of at most one block, so editors can remove the block
+			// outright; an emptied object field would stay and fail its
+			// required fields.
+			type: "array",
+			of: [defineArrayMember({ type: "impactFiguresSection" })],
 			group: "content",
 			description:
 				"Optional. Shown after the areas of work. Home is shown on both sites, so choose figures shared with Australia and New Zealand.",
+			validation: (rule) => rule.max(1),
 		}),
 		defineField({
 			name: "featuredExample",

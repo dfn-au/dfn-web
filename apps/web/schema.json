@@ -3203,8 +3203,22 @@
       "impact": {
         "type": "objectAttribute",
         "value": {
-          "type": "inline",
-          "name": "impactFiguresSection"
+          "type": "array",
+          "of": {
+            "type": "object",
+            "attributes": {
+              "_key": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
+                }
+              }
+            },
+            "rest": {
+              "type": "inline",
+              "name": "impactFiguresSection"
+            }
+          }
         },
         "optional": true
       },

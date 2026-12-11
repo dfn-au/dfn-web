@@ -21,7 +21,7 @@ Authored Content intended to appear on exactly one Country Site. Site-Specific C
 _Avoid_: Regional override, localized field
 
 **Impact Figure**:
-A dated, sourced figure entered once and selected wherever it is shown. It is either Evidence of Need (research about the problem DFN's work responds to) or a DFN Result (an outcome DFN can attribute to its own work), and visitors always see which.
+A figure with its reporting period and source, entered once and selected wherever it is shown. It is either Evidence of Need (research about the problem DFN's work responds to) or a DFN Result (an outcome DFN can attribute to its own work), and visitors always see which.
 _Avoid_: Statistic typed into page copy, impact claim without a source
 
 **Country Site Attribution**:

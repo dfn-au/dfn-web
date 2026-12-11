@@ -78,7 +78,7 @@ async function placementErrors(
 					slug: { _type: "slug", current: "page" },
 					sections: [{ _key: "title", _type: "pageTitle" }, section],
 				}
-			: { ...document, impact: section },
+			: { ...document, impact: [section] },
 	);
 	return all
 		.filter((marker) => marker.path.some((part) => part === "figures"))
@@ -99,19 +99,26 @@ describe("Impact figure", () => {
 });
 
 describe("Home impact figures block", () => {
-	const homeErrors = async (impact: Record<string, unknown>) =>
+	const homeErrors = async (impact: unknown[]) =>
 		(await errors({ _type: "homePage", impact }))
 			.filter((marker) => marker.path[0] === "impact")
-			.map((marker) => marker.path.join("."));
+			.map((marker) => marker.path.at(-1));
 
-	it("does not block publishing Home once every field is cleared", async () => {
-		expect(await homeErrors({ _type: "impactFiguresSection" })).toEqual([]);
+	it("is optional", async () => {
+		expect(await homeErrors([])).toEqual([]);
 	});
 
-	it("requires a headline and a figure once the block has content", async () => {
+	it("requires a headline and a figure in a block", async () => {
 		expect(
-			await homeErrors({ _type: "impactFiguresSection", eyebrow: "Impact" }),
-		).toEqual(["impact.headline", "impact.figures"]);
+			await homeErrors([{ _key: "impact", _type: "impactFiguresSection" }]),
+		).toEqual(["headline", "figures"]);
+	});
+
+	it("holds at most one block", async () => {
+		const block = placement(["shared"]);
+		expect(await homeErrors([block, { ...block, _key: "second" }])).toEqual([
+			"impact",
+		]);
 	});
 });
 

@@ -46,7 +46,14 @@ function dataset(figures: ReturnType<typeof figure>[]) {
 		{
 			_id: "homePage",
 			_type: "homePage",
-			impact: { headline: "Home figures", figures: [reference("shared")] },
+			impact: [
+				{
+					_key: "impact",
+					_type: "impactFiguresSection",
+					headline: "Home figures",
+					figures: [reference("shared")],
+				},
+			],
 		},
 	];
 }
