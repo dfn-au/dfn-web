@@ -11,6 +11,7 @@ import {
 import { urlFor } from "@/sanity/lib/image";
 import { PageBody } from "../portable-text";
 import { DownloadList } from "./download-list";
+import { ImpactFigures } from "./impact-figures";
 import type { PageSection, SectionImage, SectionLink } from "./types";
 
 const width =
@@ -487,6 +488,9 @@ export function RenderSections({
 								</ul>
 							</div>
 						);
+						break;
+					case "impactFiguresSection":
+						content = <ImpactFigures content={section} titleId={titleId} />;
 						break;
 					case "downloadListSection":
 						content = (

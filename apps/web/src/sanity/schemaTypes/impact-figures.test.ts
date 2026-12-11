@@ -1,0 +1,151 @@
+import { createClient } from "@sanity/client";
+import { evaluate, parse } from "groq-js";
+import { createSchema, validateDocument, type Workspace } from "sanity";
+import { describe, expect, it, vi } from "vitest";
+import { schema } from "./index";
+import { COVERS_SITES } from "./scoped-reference";
+
+const figure = (id: string, scope: string[] | null) => ({
+	_id: id,
+	_type: "impactFigure",
+	kind: "need",
+	value: "27%",
+	wording: "of girls were outside education",
+	period: "2023",
+	source: "Girl Goals, 2025",
+	publishingScope: scope,
+});
+// A published figure and its draft can have different scopes.
+const figures = [
+	figure("shared", ["AU", "NZ"]),
+	figure("au", ["AU"]),
+	figure("nz", ["NZ"]),
+	figure("narrowing", ["AU", "NZ"]),
+	figure("drafts.narrowing", ["AU"]),
+	figure("drafts.draft-only", ["AU", "NZ"]),
+];
+const client = createClient({
+	projectId: "testproject",
+	dataset: "test",
+	apiVersion: "2026-06-10",
+	useCdn: false,
+});
+vi.spyOn(client, "withConfig").mockReturnValue(client);
+vi.spyOn(client, "fetch").mockImplementation(async (query, params) =>
+	(await evaluate(parse(query), { dataset: figures, params })).get(),
+);
+const workspace = {
+	schema: createSchema({ name: "impact-figure-tests", types: schema.types }),
+	getClient: () => client,
+	i18n: {
+		currentLocale: { id: "en-US" },
+		loadNamespaces: async () => {},
+		t: ((key: string) => key) as Workspace["i18n"]["t"],
+	},
+};
+const metadata = {
+	_rev: "1",
+	_createdAt: "2026-12-11",
+	_updatedAt: "2026-12-11",
+};
+
+async function errors(document: Record<string, unknown>) {
+	const markers = await validateDocument({
+		document: { _id: "test", ...metadata, ...document } as never,
+		workspace,
+		getDocumentExists: async ({ id }) =>
+			figures.some((target) => target._id === id),
+	});
+	return markers.filter((marker) => marker.level === "error");
+}
+const placement = (ids: string[]) => ({
+	_key: "impact",
+	_type: "impactFiguresSection",
+	headline: "Impact",
+	figures: ids.map((id) => ({ _key: id, _type: "reference", _ref: id })),
+});
+async function placementErrors(
+	document: { _type: string; publishingScope?: string[] },
+	ids: string[],
+) {
+	const section = placement(ids);
+	const all = await errors(
+		document._type === "page"
+			? {
+					...document,
+					title: "Page",
+					slug: { _type: "slug", current: "page" },
+					sections: [{ _key: "title", _type: "pageTitle" }, section],
+				}
+			: { ...document, impact: section },
+	);
+	return all
+		.filter((marker) => marker.path.some((part) => part === "figures"))
+		.map((marker) => marker.message);
+}
+
+describe("Impact figure", () => {
+	it("cannot be published without its reporting period or source", async () => {
+		const messages = (
+			await errors({ ...figure("new", ["AU"]), period: "", source: undefined })
+		).map((marker) => marker.path.join("."));
+		expect(messages).toEqual(expect.arrayContaining(["period", "source"]));
+	});
+
+	it("can be published with its wording, period and source", async () => {
+		expect(await errors(figure("shared", ["AU", "NZ"]))).toEqual([]);
+	});
+});
+
+describe("Impact figure placement", () => {
+	it.each([
+		["a shared page", ["AU", "NZ"], ["shared"]],
+		["an AU page", ["AU"], ["shared", "au"]],
+		["an NZ page", ["NZ"], ["nz"]],
+	])("accepts figures covering %s", async (_name, scope, ids) => {
+		expect(
+			await placementErrors({ _type: "page", publishingScope: scope }, ids),
+		).toEqual([]);
+	});
+
+	it.each([
+		[{ _type: "page", publishingScope: ["AU", "NZ"] }, "au"],
+		[{ _type: "page", publishingScope: ["NZ"] }, "au"],
+		[{ _type: "homePage" }, "nz"],
+	])(
+		"rejects a figure a site showing the spot cannot show",
+		async (document, id) => {
+			expect(await placementErrors(document, [id])).toEqual([
+				expect.stringMatching(
+					/^Choose a figure whose draft and published scope/,
+				),
+			]);
+		},
+	);
+
+	it("previews an unpublished figure but publishes the page only after it", async () => {
+		expect(
+			await placementErrors({ _type: "page", publishingScope: ["AU", "NZ"] }, [
+				"draft-only",
+			]),
+		).toEqual(["validation:object.reference-not-published"]);
+	});
+
+	it("rejects a figure whose draft narrows its published scope", async () => {
+		expect(await placementErrors({ _type: "homePage" }, ["narrowing"])).toEqual(
+			[
+				"Choose a figure whose draft and published scope include Australia and New Zealand.",
+			],
+		);
+	});
+
+	it("offers only figures covering every site that shows the spot", async () => {
+		const offered = await (
+			await evaluate(parse(`*[${COVERS_SITES}]._id`), {
+				dataset: figures,
+				params: { sites: ["AU", "NZ"] },
+			})
+		).get();
+		expect(offered).toEqual(["shared", "narrowing", "drafts.draft-only"]);
+	});
+});

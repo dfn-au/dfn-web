@@ -55,6 +55,17 @@ const headerGiveFallback =
 const localChoices =
 	"choices[country == $countrySite && defined(label) && defined(frequency) && defined(destination)]";
 
+// A site shows a figure only when the figure's own scope includes it, and only
+// with everything a visitor needs to judge it. Placement validation keeps both
+// sites of a shared spot in step; this check still holds if a figure's scope
+// is narrowed after the spot was published.
+const shownFigures = <Path extends string>(path: Path) =>
+	`(${path}[]->)[$countrySite in publishingScope &&
+  defined(kind) && defined(value) && defined(wording) && defined(period) && defined(source)]` as const;
+const IMPACT_FIGURES_FIELDS =
+	`eyebrow, headline, body${RICH_TEXT_PROJECTION}, link{${LINK_FIELDS}},
+  "figures": ${shownFigures("figures")}{_id, kind, value, wording, period, source, sourceUrl}` as const;
+
 const HEADER_PROJECTION = `header {
   "navigation": ${menuValue("navigation")}[]{_key, label, "href": ${linkHref("page", "href")}, headline, description,
     children[]{_key, label, "href": ${linkHref("page", "href")}, groupLabel}[defined(href)]
@@ -81,6 +92,7 @@ export const HOME_PAGE_QUERY = defineQuery(
       photograph ${HOMEPAGE_IMAGE_PROJECTION},
       pathways[] { _key, title, description }
     },
+    "impact": select(count(${shownFigures("impact.figures")}) > 0 => impact{${IMPACT_FIGURES_FIELDS}}),
     featuredExample { eyebrow, headline, body, actionLabel },
     involvement { eyebrow, headline, actionLabel, opportunities[] { _key, title, description, actionLabel } },
     signup { eyebrow, headline, description, actionLabel },
@@ -108,7 +120,10 @@ export const PAGE_QUERY = defineQuery(
     title,
     description,
     slug,
-    sections[_type != "givingChoicesSection" || count(${localChoices}) > 0]{
+    sections[
+      (_type != "givingChoicesSection" || count(${localChoices}) > 0) &&
+      (_type != "impactFiguresSection" || count(${shownFigures("figures")}) > 0)
+    ]{
       _key, _type, navigationLabel,
       _type == "pageTitle" => {headline},
       _type == "richTextSection" => {body${RICH_TEXT_PROJECTION}},
@@ -135,6 +150,7 @@ export const PAGE_QUERY = defineQuery(
       _type == "givingChoicesSection" => {
         headline, "donateHref": ${countryDonateHref}, "choices": ${localChoices}{_key, label, country, destination, amount, frequency}
       },
+      _type == "impactFiguresSection" => {${IMPACT_FIGURES_FIELDS}},
       _type == "downloadListSection" => {
         headline, body${RICH_TEXT_PROJECTION},
         downloads[]{

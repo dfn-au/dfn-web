@@ -4,6 +4,7 @@ import { ImageIcon } from "@sanity/icons/Image";
 import { LinkIcon } from "@sanity/icons/Link";
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { siteOptions } from "../country-fields";
+import { scopedReference } from "../scoped-reference";
 import { downloadItem } from "./downloadItem";
 
 const text = (name: string, title: string) =>
@@ -22,6 +23,8 @@ const navigationLabel = defineField({
 	type: "string",
 	description:
 		"Fill this in to include this section in an On this page menu. Links follow the page's section order.",
+	// Home reuses the Impact figures section as a field and has no On this page menu.
+	hidden: ({ document }) => document?._type === "homePage",
 });
 const copy = [text("eyebrow", "Eyebrow"), headline, body()];
 const image = defineField({
@@ -198,6 +201,19 @@ export const pageSections = [
 			],
 		}),
 	]),
+	section("impactFiguresSection", "Impact figures", [
+		...copy,
+		defineField({
+			name: "figures",
+			title: "Figures",
+			type: "array",
+			description:
+				"Select figures from Impact figures. Edit a figure there to change it everywhere it appears.",
+			of: [scopedReference({ type: "impactFigure", noun: "a figure" })],
+			validation: (rule) => rule.required().min(1).unique(),
+		}),
+		link("link", "Link"),
+	]),
 	section("downloadListSection", "Download list", [
 		defineField({ ...headline, validation: (rule) => rule.required() }),
 		body(),
@@ -236,5 +252,6 @@ export const pageSectionNames = [
 	"valuesSection",
 	"actionSection",
 	"givingChoicesSection",
+	"impactFiguresSection",
 	"downloadListSection",
 ];

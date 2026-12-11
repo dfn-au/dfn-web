@@ -10,6 +10,7 @@ import {
 	Programme,
 } from "@/components/site/programmes";
 import { Signup } from "@/components/site/signup";
+import { ImpactFigures } from "../page-sections/impact-figures";
 import { areaAnchor, type HomepageContent } from "./content";
 import { SiteHeader } from "./site-header";
 
@@ -72,6 +73,15 @@ export function Homepage({ content }: { content: HomepageContent }) {
 						/>
 					);
 				})}
+				{content.impact && (
+					<section
+						id="dh-impact"
+						aria-labelledby="dh-impact-title"
+						className="mb-12 @desktop:mb-section"
+					>
+						<ImpactFigures content={content.impact} titleId="dh-impact-title" />
+					</section>
+				)}
 				{content.featuredExample && (
 					<Evidence content={content.featuredExample} href="#" />
 				)}

@@ -49,6 +49,14 @@ export const homePage = defineType({
 			validation: (rule) => rule.required().min(1),
 		}),
 		defineField({
+			name: "impact",
+			title: "Impact figures",
+			type: "impactFiguresSection",
+			group: "content",
+			description:
+				"Optional. Shown after the areas of work. Home is shown on both sites, so choose figures shared with Australia and New Zealand.",
+		}),
+		defineField({
 			name: "featuredExample",
 			type: "homepageExample",
 			group: "content",

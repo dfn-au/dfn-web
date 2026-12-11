@@ -27,6 +27,7 @@ export const createStructure =
 							.apiVersion(apiVersion)
 							.filter(getPageFilter(scope).filter),
 					),
+				S.documentTypeListItem("impactFigure").title("Impact figures"),
 			]);
 
 export const structure = createStructure();
