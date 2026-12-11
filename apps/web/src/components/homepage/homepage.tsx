@@ -1,4 +1,5 @@
 import { stegaClean } from "next-sanity";
+import { ImpactFigures } from "@/components/page-sections/impact-figures";
 import { Footer } from "@/components/site/footer";
 import { Hero } from "@/components/site/hero";
 import { Involvement } from "@/components/site/involvement";
@@ -72,6 +73,15 @@ export function Homepage({ content }: { content: HomepageContent }) {
 						/>
 					);
 				})}
+				{content.impact && (
+					<section
+						id="dh-impact"
+						aria-labelledby="dh-impact-title"
+						className="mb-12 @desktop:mb-section"
+					>
+						<ImpactFigures content={content.impact} titleId="dh-impact-title" />
+					</section>
+				)}
 				{content.featuredExample && (
 					<Evidence content={content.featuredExample} href="#" />
 				)}

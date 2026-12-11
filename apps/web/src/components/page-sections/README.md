@@ -13,9 +13,24 @@ Contact targets the footer on the current page. Unfinished links remain `#`.
 
 Start with a **Page title** or **Introduction with image**, followed by any mix
 of **Rich text**, **Text with image**, **Statement**, **Numbered items**, **Values**,
-**Call to action** and **On this page** sections. Each section retains its own
-responsive design. Add a section navigation label to include it in an On this
-page menu; menu links follow section order and stable section keys.
+**Call to action**, **Impact figures** and **On this page** sections. Each section
+retains its own responsive design. Add a section navigation label to include it
+in an On this page menu; menu links follow section order and stable section keys.
+
+## Impact figures
+
+Enter each figure once under **Impact figures**: the figure, its approved
+wording, reporting period, source and Publishing Scope. Mark it as **Evidence
+of need** (research about the problem DFN responds to) or **DFN result** (an
+outcome DFN can attribute to its own work). Visitors see that label, the period
+and the source with every figure.
+
+Show figures by selecting them in an **Impact figures** section on any Page, or
+in **Impact figures** on the Home Page. Editing a figure changes every place
+that selects it. A figure can be selected only where every site showing that
+spot is in its scope, so an AU-only figure fits an AU-only Page but not Home or
+a shared Page. A site shows only the figures in its scope and leaves out a
+section with none.
 
 ## AU and NZ sites
 

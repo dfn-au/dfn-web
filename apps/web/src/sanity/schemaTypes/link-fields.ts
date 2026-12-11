@@ -56,7 +56,7 @@ export function linkFields({
 			title: urlTitle,
 			type: "url",
 			description:
-				"Enter a web address or a homepage section link such as #dh-work, #dh-involved, #dh-signup or #dh-contact. Use # for a placeholder.",
+				"Enter a web address or a homepage section link such as #dh-work, #dh-impact, #dh-involved, #dh-signup or #dh-contact. Use # for a placeholder.",
 			hidden: ({ parent }) => Boolean(parent?.[pageName]),
 			validation: (rule, context) =>
 				context?.hidden

@@ -20,6 +20,10 @@ _Avoid_: Duplicate content, mirrored page
 Authored Content intended to appear on exactly one Country Site. Site-Specific Content does not appear on another Country Site unless staff intentionally creates or shares a separate public item there.
 _Avoid_: Regional override, localized field
 
+**Impact Figure**:
+A figure with its reporting period and source, entered once and selected wherever it is shown. It is either Evidence of Need (research about the problem DFN's work responds to) or a DFN Result (an outcome DFN can attribute to its own work), and visitors always see which.
+_Avoid_: Statistic typed into page copy, impact claim without a source
+
 **Country Site Attribution**:
 The Country Site attached to supporter activity such as a donation, sponsorship, event registration, campaign gift, confirmation, notification, or reportable record. It reflects the public site where the visitor started the workflow.
 _Avoid_: Country/currency choice, analytics region

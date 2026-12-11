@@ -54,6 +54,7 @@ function contentWithImages() {
 				asset: { _id: "image-photo", url: `https://cdn.sanity.io/${_key}.jpg` },
 			},
 		})),
+		impact: null,
 		featuredExample: {
 			eyebrow: "Example",
 			headline: "An example",
@@ -230,6 +231,45 @@ describe("Sanity homepage", () => {
 		expect(markup).toContain("Meet DFN");
 		expect(markup).toContain('href="mailto:edited@example.org"');
 		expect(markup).not.toContain("Content goes here.");
+	});
+
+	it("shows impact figures after the areas of work and before the featured example", () => {
+		const content = {
+			...contentWithImages(),
+			impact: {
+				eyebrow: null,
+				headline: "Why the work matters",
+				body: null,
+				link: { label: "See our impact", href: "/our-impact" },
+				figures: [
+					{
+						_id: "girls-outside-education",
+						kind: "need" as const,
+						value: "27%",
+						wording: "of girls were outside education",
+						period: "2023",
+						source: "Girl Goals, 2025",
+						sourceUrl: null,
+					},
+				],
+			},
+		};
+		const text = renderToStaticMarkup(<Homepage content={content} />).replace(
+			/<[^>]+>/g,
+			" ",
+		);
+		const order = [
+			"About women",
+			"Why the work matters",
+			"See our impact",
+			"Evidence of need",
+			"27%",
+			"Reporting period:",
+			"Girl Goals, 2025",
+			"An example",
+		].map((part) => text.indexOf(part));
+		expect(order.every((position) => position >= 0)).toBe(true);
+		expect(order).toEqual([...order].sort((a, b) => a - b));
 	});
 
 	it("keeps content placeholders while Give links directly to the donation flow", () => {

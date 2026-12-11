@@ -44,6 +44,27 @@ export type DownloadListSection = {
   >;
 };
 
+export type ImpactFigureReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "impactFigure";
+};
+
+export type ImpactFiguresSection = {
+  _type: "impactFiguresSection";
+  navigationLabel?: string;
+  eyebrow?: string;
+  headline?: string;
+  body?: BlockContent;
+  figures?: Array<
+    {
+      _key: string;
+    } & ImpactFigureReference
+  >;
+  link?: HomepageNavigationLink;
+};
+
 export type GivingChoicesSection = {
   _type: "givingChoicesSection";
   navigationLabel?: string;
@@ -446,6 +467,21 @@ export type BlockContent = Array<
     }
 >;
 
+export type ImpactFigure = {
+  _id: string;
+  _type: "impactFigure";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  kind?: "need" | "result";
+  value?: string;
+  wording?: string;
+  period?: string;
+  source?: string;
+  sourceUrl?: string;
+  publishingScope?: Array<string>;
+};
+
 export type Page = {
   _id: string;
   _type: "page";
@@ -489,6 +525,9 @@ export type Page = {
       } & GivingChoicesSection)
     | ({
         _key: string;
+      } & ImpactFiguresSection)
+    | ({
+        _key: string;
       } & DownloadListSection)
   >;
 };
@@ -529,6 +568,11 @@ export type HomePage = {
     {
       _key: string;
     } & ProgrammeFeature
+  >;
+  impact?: Array<
+    {
+      _key: string;
+    } & ImpactFiguresSection
   >;
   featuredExample?: HomepageExample;
   involvement?: HomepageInvolvement;
@@ -663,6 +707,8 @@ export type Geopoint = {
 export type AllSanitySchemaTypes =
   | ActionSection
   | DownloadListSection
+  | ImpactFigureReference
+  | ImpactFiguresSection
   | GivingChoicesSection
   | ValuesSection
   | NumberedSection
@@ -697,6 +743,7 @@ export type AllSanitySchemaTypes =
   | HomepageNavigationLink
   | HomepageAddress
   | BlockContent
+  | ImpactFigure
   | Page
   | SanityImageCrop
   | SanityImageHotspot
@@ -716,7 +763,7 @@ export type AllSanitySchemaTypes =
 
 // Source: src/sanity/lib/link-queries.ts
 // Variable: COMPATIBLE_LINK_TARGET_QUERY
-// Query: *[_id == $id && (  (_type == "homePage" && _id in ["homePage", "drafts.homePage"]) ||  (_type == "page" && defined(slug.current) &&    (!defined(publishingScope) ||      (!("AU" in $sites) || "AU" in publishingScope) &&      (!("NZ" in $sites) || "NZ" in publishingScope))))][0]._id
+// Query: *[_id == $id && (  (_type == "homePage" && _id in ["homePage", "drafts.homePage"]) ||  (_type == "page" && defined(slug.current) &&    (!defined(publishingScope) || (      (!("AU" in $sites) || "AU" in publishingScope) &&      (!("NZ" in $sites) || "NZ" in publishingScope)))))][0]._id
 export type COMPATIBLE_LINK_TARGET_QUERY_RESULT = string | null;
 
 // Source: src/sanity/lib/link-queries.ts
@@ -739,7 +786,7 @@ export type PUBLISHED_LINK_TARGETS_QUERY_RESULT = Array<
 
 // Source: src/sanity/lib/queries.ts
 // Variable: HOME_PAGE_QUERY
-// Query: *[_type == "homePage" && _id == "homePage"][0]{    _id, title, description,    hero { eyebrow, headline, description, actionLabel, photograph {  _type, alt, crop, hotspot, asset->{_id, url}} },    introduction { eyebrow, headline, description },    areas[] { _key, _type, label, headline, body, actionLabel, contentType,      photograph {  _type, alt, crop, hotspot, asset->{_id, url}},      pathways[] { _key, title, description }    },    featuredExample { eyebrow, headline, body, actionLabel },    involvement { eyebrow, headline, actionLabel, opportunities[] { _key, title, description, actionLabel } },    signup { eyebrow, headline, description, actionLabel },    header {  "navigation": select(navigationMode == "country" => select(    $countrySite == "AU" => navigationAU,    $countrySite == "NZ" => navigationNZ  ), navigation)[]{_key, label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href), headline, description,    children[]{_key, label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href), groupLabel}[defined(href)]  }[defined(href) || count(children) > 0],  menuHeading, give, "giveHref": select(defined(givePage) => select(defined(givePage) => givePage->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, null), select(!defined(giveHref) || giveHref in ["https://dfn.org.au/donate/", "https://dfn.org.au/donate"] => select($countrySite == "NZ" => "https://dfn.org.au/nzdonate/", "https://dfn.org.au/donate/"), giveHref))},    footer {  summary, navigationTitle,  "navigation": select(navigationMode == "country" => select(    $countrySite == "AU" => navigationAU,    $countrySite == "NZ" => navigationNZ  ), navigation)[]{_key, label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href)}[defined(href)],  "legalNavigation": select(legalNavigationMode == "country" => select(    $countrySite == "AU" => legalNavigationAU,    $countrySite == "NZ" => legalNavigationNZ  ), legalNavigation)[]{_key, label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href)}[defined(href)],  copyright,  offices[country == select($countrySite == "AU" => "Australia", $countrySite == "NZ" => "New Zealand")]{    _key, country, address, phone, tel, email  }}  }
+// Query: *[_type == "homePage" && _id == "homePage"][0]{    _id, title, description,    hero { eyebrow, headline, description, actionLabel, photograph {  _type, alt, crop, hotspot, asset->{_id, url}} },    introduction { eyebrow, headline, description },    areas[] { _key, _type, label, headline, body, actionLabel, contentType,      photograph {  _type, alt, crop, hotspot, asset->{_id, url}},      pathways[] { _key, title, description }    },    "impact": impact[count((figures[]->)[$countrySite in publishingScope &&  kind in ["need", "result"] && defined(value) && defined(wording) && defined(period) && defined(source)]) > 0][0]{eyebrow, headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }}, link{label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href)},  "figures": (figures[]->)[$countrySite in publishingScope &&  kind in ["need", "result"] && defined(value) && defined(wording) && defined(period) && defined(source)]{_id, kind, value, wording, period, source, sourceUrl}},    featuredExample { eyebrow, headline, body, actionLabel },    involvement { eyebrow, headline, actionLabel, opportunities[] { _key, title, description, actionLabel } },    signup { eyebrow, headline, description, actionLabel },    header {  "navigation": select(navigationMode == "country" => select(    $countrySite == "AU" => navigationAU,    $countrySite == "NZ" => navigationNZ  ), navigation)[]{_key, label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href), headline, description,    children[]{_key, label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href), groupLabel}[defined(href)]  }[defined(href) || count(children) > 0],  menuHeading, give, "giveHref": select(defined(givePage) => select(defined(givePage) => givePage->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, null), select(!defined(giveHref) || giveHref in ["https://dfn.org.au/donate/", "https://dfn.org.au/donate"] => select($countrySite == "NZ" => "https://dfn.org.au/nzdonate/", "https://dfn.org.au/donate/"), giveHref))},    footer {  summary, navigationTitle,  "navigation": select(navigationMode == "country" => select(    $countrySite == "AU" => navigationAU,    $countrySite == "NZ" => navigationNZ  ), navigation)[]{_key, label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href)}[defined(href)],  "legalNavigation": select(legalNavigationMode == "country" => select(    $countrySite == "AU" => legalNavigationAU,    $countrySite == "NZ" => legalNavigationNZ  ), legalNavigation)[]{_key, label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href)}[defined(href)],  copyright,  offices[country == select($countrySite == "AU" => "Australia", $countrySite == "NZ" => "New Zealand")]{    _key, country, address, phone, tel, email  }}  }
 export type HOME_PAGE_QUERY_RESULT = {
   _id: "homePage";
   title: string | null;
@@ -789,6 +836,63 @@ export type HOME_PAGE_QUERY_RESULT = {
       description: string | null;
     }> | null;
   }> | null;
+  impact: {
+    eyebrow: string | null;
+    headline: string | null;
+    body: Array<
+      | {
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?: "blockquote" | "h2" | "h3" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }
+      | {
+          asset: {
+            _id: string;
+            url: string | null;
+            metadata: {
+              lqip: string | null;
+              dimensions: {
+                width: number | null;
+                height: number | null;
+              } | null;
+            } | null;
+          } | null;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt?: string;
+          caption?: string;
+          _type: "image";
+          _key: string;
+        }
+    > | null;
+    link: {
+      label: string | null;
+      href: string | null | "/";
+    } | null;
+    figures: Array<{
+      _id: string;
+      kind: "need" | "result" | null;
+      value: string | null;
+      wording: string | null;
+      period: string | null;
+      source: string | null;
+      sourceUrl: string | null;
+    }> | null;
+  } | null;
   featuredExample: {
     eyebrow: string | null;
     headline: string | null;
@@ -914,7 +1018,7 @@ export type SITE_CHROME_QUERY_RESULT = {
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PAGE_QUERY
-// Query: *[_type == "page" && slug.current == $slug &&    (!defined(publishingScope) || $countrySite in publishingScope)][0]{    _id,    title,    description,    slug,    sections[_type != "givingChoicesSection" || count(choices[country == $countrySite && defined(label) && defined(frequency) && defined(destination)]) > 0]{      _key, _type, navigationLabel,      _type == "pageTitle" => {headline},      _type == "richTextSection" => {body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }}},      _type == "introSection" => {        eyebrow, headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }}, accentText, lead, fullWidthPhoto,        image{_type, alt, caption, crop, hotspot, asset->{_id, url}}      },      _type == "imageTextSection" => {        eyebrow, headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }},        image{_type, alt, caption, crop, hotspot, asset->{_id, url}},        noteTitle, noteBody[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }}      },      _type == "statementSection" => {        eyebrow, headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }}, statementLabel, statement, attribution      },      _type == "valuesSection" => {        eyebrow, headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }},        items[]{_key, title, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }}}      },      _type == "numberedSection" => {        eyebrow, headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }},        items[]{_key, title, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }}}, link{label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href)}      },      _type == "givingChoicesSection" => {        headline, "donateHref": select($countrySite == "NZ" => "https://dfn.org.au/nzdonate/", "https://dfn.org.au/donate/"), "choices": choices[country == $countrySite && defined(label) && defined(frequency) && defined(destination)]{_key, label, country, destination, amount, frequency}      },      _type == "downloadListSection" => {        headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }},        downloads[]{          _key, title, date,          "href": select(defined(file.asset) => file.asset->url, url),          "extension": select(defined(file.asset) => file.asset->extension)        }      },      _type == "actionSection" => {        eyebrow, headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }},        links[]{_key, label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href)}[defined(href)], actionTitle, actionBody[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }},        primaryAction{label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href)}, secondaryAction{label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href)}      }    }  }
+// Query: *[_type == "page" && slug.current == $slug &&    (!defined(publishingScope) || $countrySite in publishingScope)][0]{    _id,    title,    description,    slug,    sections[      (_type != "givingChoicesSection" || count(choices[country == $countrySite && defined(label) && defined(frequency) && defined(destination)]) > 0) &&      (_type != "impactFiguresSection" || count((figures[]->)[$countrySite in publishingScope &&  kind in ["need", "result"] && defined(value) && defined(wording) && defined(period) && defined(source)]) > 0)    ]{      _key, _type, navigationLabel,      _type == "pageTitle" => {headline},      _type == "richTextSection" => {body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }}},      _type == "introSection" => {        eyebrow, headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }}, accentText, lead, fullWidthPhoto,        image{_type, alt, caption, crop, hotspot, asset->{_id, url}}      },      _type == "imageTextSection" => {        eyebrow, headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }},        image{_type, alt, caption, crop, hotspot, asset->{_id, url}},        noteTitle, noteBody[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }}      },      _type == "statementSection" => {        eyebrow, headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }}, statementLabel, statement, attribution      },      _type == "valuesSection" => {        eyebrow, headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }},        items[]{_key, title, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }}}      },      _type == "numberedSection" => {        eyebrow, headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }},        items[]{_key, title, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }}}, link{label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href)}      },      _type == "givingChoicesSection" => {        headline, "donateHref": select($countrySite == "NZ" => "https://dfn.org.au/nzdonate/", "https://dfn.org.au/donate/"), "choices": choices[country == $countrySite && defined(label) && defined(frequency) && defined(destination)]{_key, label, country, destination, amount, frequency}      },      _type == "impactFiguresSection" => {eyebrow, headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }}, link{label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href)},  "figures": (figures[]->)[$countrySite in publishingScope &&  kind in ["need", "result"] && defined(value) && defined(wording) && defined(period) && defined(source)]{_id, kind, value, wording, period, source, sourceUrl}},      _type == "downloadListSection" => {        headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }},        downloads[]{          _key, title, date,          "href": select(defined(file.asset) => file.asset->url, url),          "extension": select(defined(file.asset) => file.asset->extension)        }      },      _type == "actionSection" => {        eyebrow, headline, body[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }},        links[]{_key, label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href)}[defined(href)], actionTitle, actionBody[]{  ...,  _type == "image" => {    ...,    asset->{      _id,      url,      metadata {        lqip,        dimensions { width, height }      }    }  }},        primaryAction{label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href)}, secondaryAction{label, "href": select(defined(page) => page->{    "path": select(      _type == "homePage" && _id == "homePage" => "/",      _type == "page" && defined(slug.current) &&        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current    )  }.path, href)}      }    }  }
 export type PAGE_QUERY_RESULT = {
   _id: string;
   title: string | null;
@@ -1196,6 +1300,66 @@ export type PAGE_QUERY_RESULT = {
               _key: string;
             }
         > | null;
+      }
+    | {
+        _key: string;
+        _type: "impactFiguresSection";
+        navigationLabel: string | null;
+        eyebrow: string | null;
+        headline: string | null;
+        body: Array<
+          | {
+              children?: Array<{
+                marks?: Array<string>;
+                text?: string;
+                _type: "span";
+                _key: string;
+              }>;
+              style?: "blockquote" | "h2" | "h3" | "normal";
+              listItem?: "bullet" | "number";
+              markDefs?: Array<{
+                href?: string;
+                _type: "link";
+                _key: string;
+              }>;
+              level?: number;
+              _type: "block";
+              _key: string;
+            }
+          | {
+              asset: {
+                _id: string;
+                url: string | null;
+                metadata: {
+                  lqip: string | null;
+                  dimensions: {
+                    width: number | null;
+                    height: number | null;
+                  } | null;
+                } | null;
+              } | null;
+              media?: unknown;
+              hotspot?: SanityImageHotspot;
+              crop?: SanityImageCrop;
+              alt?: string;
+              caption?: string;
+              _type: "image";
+              _key: string;
+            }
+        > | null;
+        link: {
+          label: string | null;
+          href: string | null | "/";
+        } | null;
+        figures: Array<{
+          _id: string;
+          kind: "need" | "result" | null;
+          value: string | null;
+          wording: string | null;
+          period: string | null;
+          source: string | null;
+          sourceUrl: string | null;
+        }> | null;
       }
     | {
         _key: string;
@@ -1568,11 +1732,11 @@ export type SITEMAP_QUERY_RESULT = Array<
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '*[_id == $id && (\n  (_type == "homePage" && _id in ["homePage", "drafts.homePage"]) ||\n  (_type == "page" && defined(slug.current) &&\n    (!defined(publishingScope) ||\n      (!("AU" in $sites) || "AU" in publishingScope) &&\n      (!("NZ" in $sites) || "NZ" in publishingScope)))\n)][0]._id': COMPATIBLE_LINK_TARGET_QUERY_RESULT;
+    '*[_id == $id && (\n  (_type == "homePage" && _id in ["homePage", "drafts.homePage"]) ||\n  (_type == "page" && defined(slug.current) &&\n    (!defined(publishingScope) || (\n      (!("AU" in $sites) || "AU" in publishingScope) &&\n      (!("NZ" in $sites) || "NZ" in publishingScope))))\n)][0]._id': COMPATIBLE_LINK_TARGET_QUERY_RESULT;
     '*[\n  !(_id in path("drafts.**")) && !(_id in path("versions.**")) &&\n  ((_type == "homePage" && _id == "homePage") || (_type == "page" && defined(slug.current)))\n]{_id, _type, slug, publishingScope}': PUBLISHED_LINK_TARGETS_QUERY_RESULT;
-    '*[_type == "homePage" && _id == "homePage"][0]{\n    _id, title, description,\n    hero { eyebrow, headline, description, actionLabel, photograph {\n  _type, alt, crop, hotspot, asset->{_id, url}\n} },\n    introduction { eyebrow, headline, description },\n    areas[] { _key, _type, label, headline, body, actionLabel, contentType,\n      photograph {\n  _type, alt, crop, hotspot, asset->{_id, url}\n},\n      pathways[] { _key, title, description }\n    },\n    featuredExample { eyebrow, headline, body, actionLabel },\n    involvement { eyebrow, headline, actionLabel, opportunities[] { _key, title, description, actionLabel } },\n    signup { eyebrow, headline, description, actionLabel },\n    header {\n  "navigation": select(navigationMode == "country" => select(\n    $countrySite == "AU" => navigationAU,\n    $countrySite == "NZ" => navigationNZ\n  ), navigation)[]{_key, label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href), headline, description,\n    children[]{_key, label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href), groupLabel}[defined(href)]\n  }[defined(href) || count(children) > 0],\n  menuHeading, give, "giveHref": select(defined(givePage) => select(defined(givePage) => givePage->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, null), select(!defined(giveHref) || giveHref in ["https://dfn.org.au/donate/", "https://dfn.org.au/donate"] => select($countrySite == "NZ" => "https://dfn.org.au/nzdonate/", "https://dfn.org.au/donate/"), giveHref))\n},\n    footer {\n  summary, navigationTitle,\n  "navigation": select(navigationMode == "country" => select(\n    $countrySite == "AU" => navigationAU,\n    $countrySite == "NZ" => navigationNZ\n  ), navigation)[]{_key, label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)}[defined(href)],\n  "legalNavigation": select(legalNavigationMode == "country" => select(\n    $countrySite == "AU" => legalNavigationAU,\n    $countrySite == "NZ" => legalNavigationNZ\n  ), legalNavigation)[]{_key, label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)}[defined(href)],\n  copyright,\n  offices[country == select($countrySite == "AU" => "Australia", $countrySite == "NZ" => "New Zealand")]{\n    _key, country, address, phone, tel, email\n  }\n}\n  }': HOME_PAGE_QUERY_RESULT;
+    '*[_type == "homePage" && _id == "homePage"][0]{\n    _id, title, description,\n    hero { eyebrow, headline, description, actionLabel, photograph {\n  _type, alt, crop, hotspot, asset->{_id, url}\n} },\n    introduction { eyebrow, headline, description },\n    areas[] { _key, _type, label, headline, body, actionLabel, contentType,\n      photograph {\n  _type, alt, crop, hotspot, asset->{_id, url}\n},\n      pathways[] { _key, title, description }\n    },\n    "impact": impact[count((figures[]->)[$countrySite in publishingScope &&\n  kind in ["need", "result"] && defined(value) && defined(wording) && defined(period) && defined(source)]) > 0][0]{eyebrow, headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n}, link{label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)},\n  "figures": (figures[]->)[$countrySite in publishingScope &&\n  kind in ["need", "result"] && defined(value) && defined(wording) && defined(period) && defined(source)]{_id, kind, value, wording, period, source, sourceUrl}},\n    featuredExample { eyebrow, headline, body, actionLabel },\n    involvement { eyebrow, headline, actionLabel, opportunities[] { _key, title, description, actionLabel } },\n    signup { eyebrow, headline, description, actionLabel },\n    header {\n  "navigation": select(navigationMode == "country" => select(\n    $countrySite == "AU" => navigationAU,\n    $countrySite == "NZ" => navigationNZ\n  ), navigation)[]{_key, label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href), headline, description,\n    children[]{_key, label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href), groupLabel}[defined(href)]\n  }[defined(href) || count(children) > 0],\n  menuHeading, give, "giveHref": select(defined(givePage) => select(defined(givePage) => givePage->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, null), select(!defined(giveHref) || giveHref in ["https://dfn.org.au/donate/", "https://dfn.org.au/donate"] => select($countrySite == "NZ" => "https://dfn.org.au/nzdonate/", "https://dfn.org.au/donate/"), giveHref))\n},\n    footer {\n  summary, navigationTitle,\n  "navigation": select(navigationMode == "country" => select(\n    $countrySite == "AU" => navigationAU,\n    $countrySite == "NZ" => navigationNZ\n  ), navigation)[]{_key, label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)}[defined(href)],\n  "legalNavigation": select(legalNavigationMode == "country" => select(\n    $countrySite == "AU" => legalNavigationAU,\n    $countrySite == "NZ" => legalNavigationNZ\n  ), legalNavigation)[]{_key, label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)}[defined(href)],\n  copyright,\n  offices[country == select($countrySite == "AU" => "Australia", $countrySite == "NZ" => "New Zealand")]{\n    _key, country, address, phone, tel, email\n  }\n}\n  }': HOME_PAGE_QUERY_RESULT;
     '*[_type == "homePage" && _id == "homePage"][0]{\n    header {\n  "navigation": select(navigationMode == "country" => select(\n    $countrySite == "AU" => navigationAU,\n    $countrySite == "NZ" => navigationNZ\n  ), navigation)[]{_key, label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href), headline, description,\n    children[]{_key, label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href), groupLabel}[defined(href)]\n  }[defined(href) || count(children) > 0],\n  menuHeading, give, "giveHref": select(defined(givePage) => select(defined(givePage) => givePage->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, null), select(!defined(giveHref) || giveHref in ["https://dfn.org.au/donate/", "https://dfn.org.au/donate"] => select($countrySite == "NZ" => "https://dfn.org.au/nzdonate/", "https://dfn.org.au/donate/"), giveHref))\n},\n    footer {\n  summary, navigationTitle,\n  "navigation": select(navigationMode == "country" => select(\n    $countrySite == "AU" => navigationAU,\n    $countrySite == "NZ" => navigationNZ\n  ), navigation)[]{_key, label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)}[defined(href)],\n  "legalNavigation": select(legalNavigationMode == "country" => select(\n    $countrySite == "AU" => legalNavigationAU,\n    $countrySite == "NZ" => legalNavigationNZ\n  ), legalNavigation)[]{_key, label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)}[defined(href)],\n  copyright,\n  offices[country == select($countrySite == "AU" => "Australia", $countrySite == "NZ" => "New Zealand")]{\n    _key, country, address, phone, tel, email\n  }\n}\n}': SITE_CHROME_QUERY_RESULT;
-    '*[_type == "page" && slug.current == $slug &&\n    (!defined(publishingScope) || $countrySite in publishingScope)][0]{\n    _id,\n    title,\n    description,\n    slug,\n    sections[_type != "givingChoicesSection" || count(choices[country == $countrySite && defined(label) && defined(frequency) && defined(destination)]) > 0]{\n      _key, _type, navigationLabel,\n      _type == "pageTitle" => {headline},\n      _type == "richTextSection" => {body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n}},\n      _type == "introSection" => {\n        eyebrow, headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n}, accentText, lead, fullWidthPhoto,\n        image{_type, alt, caption, crop, hotspot, asset->{_id, url}}\n      },\n      _type == "imageTextSection" => {\n        eyebrow, headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n},\n        image{_type, alt, caption, crop, hotspot, asset->{_id, url}},\n        noteTitle, noteBody[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n}\n      },\n      _type == "statementSection" => {\n        eyebrow, headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n}, statementLabel, statement, attribution\n      },\n      _type == "valuesSection" => {\n        eyebrow, headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n},\n        items[]{_key, title, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n}}\n      },\n      _type == "numberedSection" => {\n        eyebrow, headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n},\n        items[]{_key, title, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n}}, link{label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)}\n      },\n      _type == "givingChoicesSection" => {\n        headline, "donateHref": select($countrySite == "NZ" => "https://dfn.org.au/nzdonate/", "https://dfn.org.au/donate/"), "choices": choices[country == $countrySite && defined(label) && defined(frequency) && defined(destination)]{_key, label, country, destination, amount, frequency}\n      },\n      _type == "downloadListSection" => {\n        headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n},\n        downloads[]{\n          _key, title, date,\n          "href": select(defined(file.asset) => file.asset->url, url),\n          "extension": select(defined(file.asset) => file.asset->extension)\n        }\n      },\n      _type == "actionSection" => {\n        eyebrow, headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n},\n        links[]{_key, label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)}[defined(href)], actionTitle, actionBody[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n},\n        primaryAction{label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)}, secondaryAction{label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)}\n      }\n    }\n  }': PAGE_QUERY_RESULT;
+    '*[_type == "page" && slug.current == $slug &&\n    (!defined(publishingScope) || $countrySite in publishingScope)][0]{\n    _id,\n    title,\n    description,\n    slug,\n    sections[\n      (_type != "givingChoicesSection" || count(choices[country == $countrySite && defined(label) && defined(frequency) && defined(destination)]) > 0) &&\n      (_type != "impactFiguresSection" || count((figures[]->)[$countrySite in publishingScope &&\n  kind in ["need", "result"] && defined(value) && defined(wording) && defined(period) && defined(source)]) > 0)\n    ]{\n      _key, _type, navigationLabel,\n      _type == "pageTitle" => {headline},\n      _type == "richTextSection" => {body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n}},\n      _type == "introSection" => {\n        eyebrow, headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n}, accentText, lead, fullWidthPhoto,\n        image{_type, alt, caption, crop, hotspot, asset->{_id, url}}\n      },\n      _type == "imageTextSection" => {\n        eyebrow, headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n},\n        image{_type, alt, caption, crop, hotspot, asset->{_id, url}},\n        noteTitle, noteBody[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n}\n      },\n      _type == "statementSection" => {\n        eyebrow, headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n}, statementLabel, statement, attribution\n      },\n      _type == "valuesSection" => {\n        eyebrow, headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n},\n        items[]{_key, title, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n}}\n      },\n      _type == "numberedSection" => {\n        eyebrow, headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n},\n        items[]{_key, title, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n}}, link{label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)}\n      },\n      _type == "givingChoicesSection" => {\n        headline, "donateHref": select($countrySite == "NZ" => "https://dfn.org.au/nzdonate/", "https://dfn.org.au/donate/"), "choices": choices[country == $countrySite && defined(label) && defined(frequency) && defined(destination)]{_key, label, country, destination, amount, frequency}\n      },\n      _type == "impactFiguresSection" => {eyebrow, headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n}, link{label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)},\n  "figures": (figures[]->)[$countrySite in publishingScope &&\n  kind in ["need", "result"] && defined(value) && defined(wording) && defined(period) && defined(source)]{_id, kind, value, wording, period, source, sourceUrl}},\n      _type == "downloadListSection" => {\n        headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n},\n        downloads[]{\n          _key, title, date,\n          "href": select(defined(file.asset) => file.asset->url, url),\n          "extension": select(defined(file.asset) => file.asset->extension)\n        }\n      },\n      _type == "actionSection" => {\n        eyebrow, headline, body[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n},\n        links[]{_key, label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)}[defined(href)], actionTitle, actionBody[]{\n  ...,\n  _type == "image" => {\n    ...,\n    asset->{\n      _id,\n      url,\n      metadata {\n        lqip,\n        dimensions { width, height }\n      }\n    }\n  }\n},\n        primaryAction{label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)}, secondaryAction{label, "href": select(defined(page) => page->{\n    "path": select(\n      _type == "homePage" && _id == "homePage" => "/",\n      _type == "page" && defined(slug.current) &&\n        (!defined(publishingScope) || $countrySite in publishingScope) => "/" + slug.current\n    )\n  }.path, href)}\n      }\n    }\n  }': PAGE_QUERY_RESULT;
     '*[\n  !(_id in path("drafts.**")) && !(_id in path("versions.**")) && (\n    (_type == "homePage" && _id == "homePage") ||\n    (_type == "page" && defined(slug.current) && slug.current != "" &&\n      (!defined(publishingScope) || $countrySite in publishingScope))\n  )\n]{"path": select(_type == "homePage" => "/", "/" + slug.current)}': SITEMAP_QUERY_RESULT;
   }
 }
