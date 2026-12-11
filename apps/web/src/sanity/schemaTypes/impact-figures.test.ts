@@ -117,7 +117,7 @@ describe("Impact figure placement", () => {
 		"rejects a figure a site showing the spot cannot show",
 		async (document, id) => {
 			expect(await placementErrors(document, [id])).toEqual([
-				expect.stringMatching(/^Choose a figure available on /),
+				expect.stringMatching(/^Publish this figure for /),
 			]);
 		},
 	);
@@ -135,7 +135,7 @@ describe("Impact figure placement", () => {
 			await placementErrors({ _type: "homePage" }, ["draft-only-au"]),
 		).toEqual(
 			expect.arrayContaining([
-				"Choose a figure available on Australia and New Zealand.",
+				"Publish this figure for Australia and New Zealand, or choose another.",
 			]),
 		);
 	});
@@ -146,31 +146,32 @@ describe("Impact figure placement", () => {
 		);
 	});
 
+	// Studio's picker searches the drafts perspective: each figure's draft
+	// replaces its published version and keeps the published id.
+	const asEditorsSee = figures
+		.filter(
+			({ _id }) => !figures.some((other) => other._id === `drafts.${_id}`),
+		)
+		.map((figure) => ({ ...figure, _id: figure._id.replace(/^drafts\./, "") }));
+
 	it.each([
-		[{ _type: "homePage" }, ["shared", "narrowing", "drafts.draft-only"]],
+		[{ _type: "homePage" }, ["shared", "draft-only"]],
 		[
 			{ _type: "page", publishingScope: ["AU"] },
-			[
-				"shared",
-				"au",
-				"narrowing",
-				"drafts.narrowing",
-				"drafts.draft-only",
-				"drafts.draft-only-au",
-			],
+			["shared", "au", "narrowing", "draft-only", "draft-only-au"],
 		],
 	])(
-		"offers only figures covering every site that shows %o",
+		"offers only figures whose current draft covers every site showing %o",
 		async (document, expected) => {
 			const { filter } = scopedReference({
 				type: "impactFigure",
-				noun: "a figure",
+				noun: "figure",
 			}).options;
 			// The picker reads only the edited document from its context.
 			const picker = filter({ document } as Parameters<typeof filter>[0]);
 			const offered = await (
 				await evaluate(parse(`*[${picker.filter}]._id`), {
-					dataset: figures,
+					dataset: asEditorsSee,
 					params: picker.params,
 				})
 			).get();

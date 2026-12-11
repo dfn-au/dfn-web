@@ -7,12 +7,14 @@ import { COVERS_SITES, linkCountries } from "../link-scope";
  * only where every site showing the spot can show the target: the picker
  * offers only those targets, and validation rechecks them before publishing.
  *
- * Validation checks the published target, which is what visitors see. It
- * checks a draft only before the target is first published, so an unpublished
- * page can preview it; Sanity's own reference check still holds the page's
- * publication until the target is published. A later unpublished draft of the
- * target is not checked: it must not block publishing this spot, and public
- * queries hide a target from any site its published scope leaves out.
+ * The picker searches each target as the editor sees it, its draft where one
+ * exists, because Studio searches that way. Validation checks the published
+ * target, which is what visitors see, so another editor's unpublished scope
+ * change never blocks publishing this spot; public queries hide a target from
+ * any site its published scope leaves out. Before a target is first
+ * published, validation checks its draft, so a wrong scope shows at once
+ * rather than after the target is published. Sanity's own reference check
+ * holds the spot's publication until the target is published.
  */
 export function scopedReference({
 	type,
@@ -47,7 +49,7 @@ export function scopedReference({
 					versions.find(({ _id }) => _id === `drafts.${id}`);
 				return (
 					target?.covers === true ||
-					`Choose ${noun} available on ${sites.map((site) => COUNTRY_SITE_NAMES[site]).join(" and ")}.`
+					`Publish this ${noun} for ${sites.map((site) => COUNTRY_SITE_NAMES[site]).join(" and ")}, or choose another.`
 				);
 			}),
 	});

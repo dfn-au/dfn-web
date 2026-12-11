@@ -14,8 +14,8 @@ Contact targets the footer on the current page. Unfinished links remain `#`.
 Start with a **Page title** or **Introduction with image**, followed by any mix
 of **Rich text**, **Text with image**, **Statement**, **Numbered items**, **Values**,
 **Call to action**, **Impact figures** and **On this page** sections. Each section
-retains its own responsive design. Add a section navigation label to include it in an On this
-page menu; menu links follow section order and stable section keys.
+retains its own responsive design. Add a section navigation label to include it
+in an On this page menu; menu links follow section order and stable section keys.
 
 ## Impact figures
 

@@ -211,7 +211,7 @@ export const pageSections = [
 			type: "array",
 			description:
 				"Select figures from Impact figures. Edit a figure there to change it everywhere it appears.",
-			of: [scopedReference({ type: "impactFigure", noun: "a figure" })],
+			of: [scopedReference({ type: "impactFigure", noun: "figure" })],
 			validation: (rule) => rule.required().min(1).unique(),
 		}),
 		link("link", "Link"),
