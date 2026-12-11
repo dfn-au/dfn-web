@@ -2,38 +2,17 @@ import Image from "next/image";
 import { stegaClean } from "next-sanity";
 import type { ReactNode } from "react";
 import { NavigationLink } from "@/components/site/navigation-link";
-import {
-	Arrow,
-	buttonClasses,
-	Eyebrow,
-	Headline,
-} from "@/components/site/primitives";
+import { Arrow, Eyebrow, Headline } from "@/components/site/primitives";
 import { urlFor } from "@/sanity/lib/image";
 import { PageBody } from "../portable-text";
 import { DownloadList } from "./download-list";
 import { ImpactFigures } from "./impact-figures";
-import type { PageSection, SectionImage, SectionLink } from "./types";
+import { Body, bodyClass, heading, Link } from "./section-parts";
+import type { PageSection, SectionImage } from "./types";
 
 const width =
 	"mx-auto w-[calc(100%-48px)] max-w-[560px] @desktop:w-[calc(100%-116px)] @desktop:max-w-reading";
 const reading = "mx-auto w-[calc(100%-48px)] max-w-[720px]";
-const heading =
-	"font-display text-[34px] leading-[1.15] font-normal tracking-[-.8px] @desktop:text-[40px]";
-const bodyClass =
-	"max-w-[60ch] text-copy leading-[1.75] text-muted [&_p]:mt-0 [&_p]:mb-5 [&_p:last-child]:mb-0 [&_p]:leading-[1.75]";
-function Body({
-	value,
-	className = bodyClass,
-}: {
-	value?: Extract<PageSection, { _type: "richTextSection" }>["body"];
-	className?: string;
-}) {
-	return value?.length ? (
-		<div className={className}>
-			<PageBody value={value} />
-		</div>
-	) : null;
-}
 function SectionPhoto({
 	image,
 	className,
@@ -59,31 +38,6 @@ function SectionPhoto({
 					: undefined
 			}
 		/>
-	);
-}
-function Link({
-	link,
-	className,
-	button = false,
-}: {
-	link?: SectionLink | null;
-	className?: string;
-	button?: boolean;
-}) {
-	if (!link?.label || !link.href) return null;
-	return (
-		<NavigationLink
-			href={link.href}
-			className={
-				button
-					? `${buttonClasses} bg-action text-action-text`
-					: (className ??
-						"inline-flex min-h-11 items-center gap-[18px] py-2.5 text-label leading-normal font-medium text-accent")
-			}
-		>
-			{link.label}
-			<Arrow />
-		</NavigationLink>
 	);
 }
 function Breadcrumb({

@@ -56,10 +56,10 @@ describe("Impact figures section", () => {
 			.replace(/<[^>]+>/g, " ")
 			.replace(/\s+/g, " ");
 		expect(text).toContain(
-			"Evidence of need 27% of girls aged 15–19 were outside education 2023 · Source: Girl Goals, 2025",
+			"Evidence of need 27% of girls aged 15–19 were outside education Reporting period: 2023 Source: Girl Goals, 2025",
 		);
 		expect(text).toContain(
-			"DFN result 1,200 students attended partner schools 2025 · Source: DFN annual report 2025",
+			"DFN result 1,200 students attended partner schools Reporting period: 2025 Source: DFN annual report 2025",
 		);
 	});
 

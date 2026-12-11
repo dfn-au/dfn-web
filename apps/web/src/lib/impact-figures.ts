@@ -16,8 +16,6 @@ export const IMPACT_FIGURE_KINDS = [
 	},
 ] as const;
 
-export type ImpactFigureKind = (typeof IMPACT_FIGURE_KINDS)[number]["value"];
-
 export function impactFigureKindLabel(kind: string | null | undefined) {
 	return IMPACT_FIGURE_KINDS.find((option) => option.value === kind)?.title;
 }

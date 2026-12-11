@@ -1,4 +1,5 @@
 import { stegaClean } from "next-sanity";
+import { ImpactFigures } from "@/components/page-sections/impact-figures";
 import { Footer } from "@/components/site/footer";
 import { Hero } from "@/components/site/hero";
 import { Involvement } from "@/components/site/involvement";
@@ -10,7 +11,6 @@ import {
 	Programme,
 } from "@/components/site/programmes";
 import { Signup } from "@/components/site/signup";
-import { ImpactFigures } from "../page-sections/impact-figures";
 import { areaAnchor, type HomepageContent } from "./content";
 import { SiteHeader } from "./site-header";
 

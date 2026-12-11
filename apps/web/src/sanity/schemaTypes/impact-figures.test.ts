@@ -3,7 +3,7 @@ import { evaluate, parse } from "groq-js";
 import { createSchema, validateDocument, type Workspace } from "sanity";
 import { describe, expect, it, vi } from "vitest";
 import { schema } from "./index";
-import { COVERS_SITES } from "./scoped-reference";
+import { scopedReference } from "./scoped-reference";
 
 const figure = (id: string, scope: string[] | null) => ({
 	_id: id,
@@ -23,6 +23,7 @@ const figures = [
 	figure("narrowing", ["AU", "NZ"]),
 	figure("drafts.narrowing", ["AU"]),
 	figure("drafts.draft-only", ["AU", "NZ"]),
+	figure("drafts.draft-only-au", ["AU"]),
 ];
 const client = createClient({
 	projectId: "testproject",
@@ -99,26 +100,24 @@ describe("Impact figure", () => {
 
 describe("Impact figure placement", () => {
 	it.each([
-		["a shared page", ["AU", "NZ"], ["shared"]],
-		["an AU page", ["AU"], ["shared", "au"]],
-		["an NZ page", ["NZ"], ["nz"]],
+		["a shared page", { publishingScope: ["AU", "NZ"] }, ["shared"]],
+		["an older page with no saved scope", {}, ["shared"]],
+		["an AU page", { publishingScope: ["AU"] }, ["shared", "au"]],
+		["an NZ page", { publishingScope: ["NZ"] }, ["nz"]],
 	])("accepts figures covering %s", async (_name, scope, ids) => {
-		expect(
-			await placementErrors({ _type: "page", publishingScope: scope }, ids),
-		).toEqual([]);
+		expect(await placementErrors({ _type: "page", ...scope }, ids)).toEqual([]);
 	});
 
 	it.each([
 		[{ _type: "page", publishingScope: ["AU", "NZ"] }, "au"],
+		[{ _type: "page" }, "au"],
 		[{ _type: "page", publishingScope: ["NZ"] }, "au"],
 		[{ _type: "homePage" }, "nz"],
 	])(
 		"rejects a figure a site showing the spot cannot show",
 		async (document, id) => {
 			expect(await placementErrors(document, [id])).toEqual([
-				expect.stringMatching(
-					/^Choose a figure whose draft and published scope/,
-				),
+				expect.stringMatching(/^Choose a figure available on /),
 			]);
 		},
 	);
@@ -131,21 +130,51 @@ describe("Impact figure placement", () => {
 		).toEqual(["validation:object.reference-not-published"]);
 	});
 
-	it("rejects a figure whose draft narrows its published scope", async () => {
-		expect(await placementErrors({ _type: "homePage" }, ["narrowing"])).toEqual(
-			[
-				"Choose a figure whose draft and published scope include Australia and New Zealand.",
-			],
+	it("checks an unpublished figure's draft scope", async () => {
+		expect(
+			await placementErrors({ _type: "homePage" }, ["draft-only-au"]),
+		).toEqual(
+			expect.arrayContaining([
+				"Choose a figure available on Australia and New Zealand.",
+			]),
 		);
 	});
 
-	it("offers only figures covering every site that shows the spot", async () => {
-		const offered = await (
-			await evaluate(parse(`*[${COVERS_SITES}]._id`), {
-				dataset: figures,
-				params: { sites: ["AU", "NZ"] },
-			})
-		).get();
-		expect(offered).toEqual(["shared", "narrowing", "drafts.draft-only"]);
+	it("does not block the spot for a published figure's unpublished narrower draft", async () => {
+		expect(await placementErrors({ _type: "homePage" }, ["narrowing"])).toEqual(
+			[],
+		);
 	});
+
+	it.each([
+		[{ _type: "homePage" }, ["shared", "narrowing", "drafts.draft-only"]],
+		[
+			{ _type: "page", publishingScope: ["AU"] },
+			[
+				"shared",
+				"au",
+				"narrowing",
+				"drafts.narrowing",
+				"drafts.draft-only",
+				"drafts.draft-only-au",
+			],
+		],
+	])(
+		"offers only figures covering every site that shows %o",
+		async (document, expected) => {
+			const { filter } = scopedReference({
+				type: "impactFigure",
+				noun: "a figure",
+			}).options;
+			// The picker reads only the edited document from its context.
+			const picker = filter({ document } as Parameters<typeof filter>[0]);
+			const offered = await (
+				await evaluate(parse(`*[${picker.filter}]._id`), {
+					dataset: figures,
+					params: picker.params,
+				})
+			).get();
+			expect(offered).toEqual(expected);
+		},
+	);
 });

@@ -26,11 +26,14 @@ export function linkCountries(
 		: COUNTRY_SITES;
 }
 
+/** True when a document's Publishing Scope includes every site in `$sites`. */
+export const COVERS_SITES = `(
+      (!("AU" in $sites) || "AU" in publishingScope) &&
+      (!("NZ" in $sites) || "NZ" in publishingScope))`;
+
 // The homepage is a singleton on both sites. Older pages without scope are shared.
 export const LINK_TARGET_FILTER = `(
   (_type == "homePage" && _id in ["homePage", "drafts.homePage"]) ||
   (_type == "page" && defined(slug.current) &&
-    (!defined(publishingScope) ||
-      (!("AU" in $sites) || "AU" in publishingScope) &&
-      (!("NZ" in $sites) || "NZ" in publishingScope)))
+    (!defined(publishingScope) || ${COVERS_SITES}))
 )`;

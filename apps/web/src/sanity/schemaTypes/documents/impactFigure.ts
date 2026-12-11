@@ -85,7 +85,8 @@ export const impactFigure = defineType({
 		prepare({ value, wording, kind, scope }) {
 			return {
 				title: [value, wording].filter(Boolean).join(" "),
-				subtitle: [impactFigureKindLabel(kind), describeScope(scope)]
+				// Unlike an older page, a figure with no saved scope is shown nowhere.
+				subtitle: [impactFigureKindLabel(kind), describeScope(scope ?? [])]
 					.filter(Boolean)
 					.join(" · "),
 			};

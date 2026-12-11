@@ -264,7 +264,8 @@ describe("Sanity homepage", () => {
 			"See our impact",
 			"Evidence of need",
 			"27%",
-			"2023 · Source: Girl Goals, 2025",
+			"Reporting period:",
+			"Girl Goals, 2025",
 			"An example",
 		].map((part) => text.indexOf(part));
 		expect(order.every((position) => position >= 0)).toBe(true);

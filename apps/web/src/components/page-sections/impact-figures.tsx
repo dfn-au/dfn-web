@@ -1,9 +1,8 @@
 import { stegaClean } from "next-sanity";
 import { ExternalLink } from "@/components/external-link";
-import { NavigationLink } from "@/components/site/navigation-link";
-import { Arrow, Eyebrow, Headline } from "@/components/site/primitives";
+import { Eyebrow, Headline } from "@/components/site/primitives";
 import { impactFigureKindLabel } from "@/lib/impact-figures";
-import { PageBody } from "../portable-text";
+import { Body, bodyClass, heading, Link } from "./section-parts";
 import type { PageSection } from "./types";
 
 export type ImpactFiguresContent = Omit<
@@ -28,19 +27,24 @@ function Figure({ figure }: { figure: ImpactFigure }) {
 				</strong>{" "}
 				{figure.wording}
 			</p>
-			<p className="mt-4 text-sm leading-[1.6] text-muted">
-				{figure.period} · Source:{" "}
-				{figure.sourceUrl ? (
-					<ExternalLink
-						href={stegaClean(figure.sourceUrl)}
-						className="underline underline-offset-4 hover:text-ink"
-					>
-						{figure.source}
-					</ExternalLink>
-				) : (
-					figure.source
-				)}
-			</p>
+			{/* Sources often end in a year too, so each value is named. */}
+			<dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-2 text-sm leading-[1.6] text-muted">
+				<dt>Reporting period:</dt>
+				<dd>{figure.period}</dd>
+				<dt>Source:</dt>
+				<dd>
+					{figure.sourceUrl ? (
+						<ExternalLink
+							href={stegaClean(figure.sourceUrl)}
+							className="underline underline-offset-4 hover:text-ink"
+						>
+							{figure.source}
+						</ExternalLink>
+					) : (
+						figure.source
+					)}
+				</dd>
+			</dl>
 		</li>
 	);
 }
@@ -66,26 +70,14 @@ export function ImpactFigures({
 				{content.eyebrow && (
 					<Eyebrow className="mb-4 text-accent">{content.eyebrow}</Eyebrow>
 				)}
-				<h2
-					id={titleId}
-					className="font-display text-[34px] leading-[1.15] font-normal tracking-[-.8px] @desktop:text-[40px]"
-				>
+				<h2 id={titleId} className={heading}>
 					<Headline text={content.headline} />
 				</h2>
-				{Boolean(content.body?.length) && (
-					<div className="mt-3 max-w-[60ch] [&_p:first-child]:mt-0">
-						<PageBody value={content.body ?? []} />
-					</div>
-				)}
-				{content.link?.label && content.link.href && (
-					<NavigationLink
-						href={content.link.href}
-						className="mt-5 inline-flex min-h-11 items-center gap-5 text-label font-medium text-accent"
-					>
-						{content.link.label}
-						<Arrow />
-					</NavigationLink>
-				)}
+				<Body value={content.body} className={`${bodyClass} mt-3`} />
+				<Link
+					link={content.link}
+					className="mt-5 inline-flex min-h-11 items-center gap-5 text-label font-medium text-accent"
+				/>
 			</div>
 			<ul
 				className={

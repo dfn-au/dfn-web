@@ -202,7 +202,9 @@ export const pageSections = [
 		}),
 	]),
 	section("impactFiguresSection", "Impact figures", [
-		...copy,
+		text("eyebrow", "Eyebrow"),
+		defineField({ ...headline, validation: (rule) => rule.required() }),
+		body(),
 		defineField({
 			name: "figures",
 			title: "Figures",
