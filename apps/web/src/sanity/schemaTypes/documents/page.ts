@@ -1,7 +1,11 @@
 import { DocumentTextIcon } from "@sanity/icons/DocumentText";
 import { defineArrayMember, defineField, defineType } from "sanity";
-
-import { describeScope, pagePublishingScope } from "../country-fields";
+import { pageSites } from "../../link-scope";
+import {
+	countryFields,
+	describeScope,
+	pagePublishingScope,
+} from "../country-fields";
 import { pageSectionNames } from "../objects/pageSections";
 
 export const page = defineType({
@@ -20,7 +24,7 @@ export const page = defineType({
 			name: "title",
 			title: "Title",
 			type: "string",
-			validation: (rule) => rule.required(),
+			validation: (rule) => rule.required().regex(/\S/, "non-blank title"),
 		}),
 		defineField({
 			name: "slug",
@@ -40,13 +44,21 @@ export const page = defineType({
 				}),
 		}),
 		pagePublishingScope,
-		defineField({
-			name: "description",
-			title: "Search description",
-			type: "text",
-			rows: 3,
-			description: "A short summary for search results and link previews.",
-		}),
+		...countryFields([
+			defineField({
+				name: "browserTitle",
+				title: "Browser title",
+				type: "string",
+				description: "Leave blank to use the page title.",
+			}),
+			defineField({
+				name: "description",
+				title: "Search description",
+				type: "text",
+				rows: 3,
+				description: "A short summary for search results and link previews.",
+			}),
+		]),
 		defineField({
 			name: "sections",
 			title: "Sections",
@@ -56,19 +68,31 @@ export const page = defineType({
 				rule
 					.required()
 					.min(1)
-					.custom((sections) => {
-						if (!sections?.length) return true;
-						const openings = sections.filter(
-							(section) =>
-								typeof section === "object" &&
-								section !== null &&
-								"_type" in section &&
-								["pageTitle", "introSection"].includes(String(section._type)),
-						);
-						return openings.length === 1 && openings[0] === sections[0]
-							? true
-							: "Start with one Page title or Introduction with image section.";
-					}),
+					.custom<{ _type: string; showOn?: string }[]>(
+						(sections, { document }) => {
+							if (!sections?.length) return true;
+							for (const site of pageSites(document)) {
+								const visible = sections.filter(
+									(section) =>
+										!section.showOn ||
+										section.showOn === "page" ||
+										section.showOn === site,
+								);
+								const openings = visible.filter(
+									(section) =>
+										section._type === "pageTitle" ||
+										section._type === "introSection",
+								);
+								if (openings.length !== 1 || openings[0] !== visible[0])
+									return (
+										"Start with one Page title or Introduction with image section on " +
+										site +
+										"."
+									);
+							}
+							return true;
+						},
+					),
 		}),
 	],
 	preview: {

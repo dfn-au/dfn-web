@@ -129,6 +129,7 @@ export function RenderSections({
 						return (
 							<section
 								key={id}
+								id={id}
 								className={`${reading} pt-6 @desktop:pt-10`}
 								aria-labelledby={titleId}
 							>
@@ -137,7 +138,7 @@ export function RenderSections({
 									id={titleId}
 									className={`font-display leading-[1.08] font-normal tracking-[-1.2px] ${opensDownloads ? "mb-2 text-[clamp(40px,6cqi,52px)]" : "mb-9 text-[clamp(40px,8cqi,64px)]"}`}
 								>
-									<Headline text={section.headline || title} />
+									<Headline text={section.headline?.trim() || title} />
 								</Heading>
 							</section>
 						);
@@ -161,7 +162,7 @@ export function RenderSections({
 								id={titleId}
 								className="font-display text-[clamp(42px,9cqi,56px)] leading-[1.04] font-medium tracking-[-1.5px] @desktop:text-[64px]"
 							>
-								<Headline text={section.headline || title} />
+								<Headline text={section.headline?.trim() || title} />
 								{section.accentText && (
 									<>
 										<br />

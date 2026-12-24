@@ -16,6 +16,7 @@ describe("general content pages", () => {
 		const markup = renderToStaticMarkup(
 			<ContentPage
 				page={{
+					browserTitle: null,
 					_id: "draft",
 					title: null,
 					description: null,
@@ -32,6 +33,7 @@ describe("general content pages", () => {
 		const markup = renderToStaticMarkup(
 			<ContentPage
 				page={{
+					browserTitle: null,
 					_id: "example-page",
 					title: "Example page",
 					description: null,
@@ -122,6 +124,7 @@ describe("general content pages", () => {
 		const markup = renderToStaticMarkup(
 			<ContentPage
 				page={{
+					browserTitle: null,
 					_id: "page",
 					title: "Authored page",
 					description: null,

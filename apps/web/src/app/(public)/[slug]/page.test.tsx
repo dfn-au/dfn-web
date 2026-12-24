@@ -1,0 +1,114 @@
+// @vitest-environment jsdom
+import { evaluate, parse } from "groq-js";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { ContentPage } from "@/components/content-page";
+import { PAGE_QUERY, type Page } from "@/sanity/lib/queries";
+import {
+	bequests,
+	booklet,
+	downloads,
+	opening,
+} from "@/test/fixtures/bequests";
+import { generateMetadata } from "./page";
+
+vi.mock("@/sanity/lib/image", () => ({ urlFor: () => ({ url: () => "" }) }));
+vi.mock("@/sanity/lib/live", () => ({
+	sanityFetch: async ({
+		query,
+		params,
+	}: {
+		query: string;
+		params: Record<string, string>;
+	}) => ({
+		data: await (
+			await evaluate(parse(query), { dataset: [bequests], params })
+		).get(),
+	}),
+}));
+
+async function read(
+	countrySite: string,
+	sections: unknown[] = bequests.sections,
+) {
+	const result = await evaluate(parse(PAGE_QUERY), {
+		dataset: [{ ...bequests, sections }],
+		params: { slug: "bequests", countrySite },
+	});
+	const page: Page = await result.get();
+	const html = renderToStaticMarkup(<ContentPage page={page} chrome={null} />);
+	return { page, doc: new DOMParser().parseFromString(html, "text/html") };
+}
+
+describe("Bequests on both Country Sites", () => {
+	it.each(["AU", "NZ"])(
+		"resolves the %s heading, metadata, resources and navigation",
+		async (site) => {
+			vi.stubEnv("COUNTRY_SITE", site);
+			const au = site === "AU";
+			const { doc, page } = await read(site);
+			expect(page._id).toBe("bequests");
+			expect(page.slug?.current).toBe("bequests");
+			expect(doc.querySelectorAll("h1")).toHaveLength(1);
+			expect(doc.querySelector("h1")?.textContent).toBe(
+				au ? "Leave a gift in your will" : "Bequests",
+			);
+			expect(doc.body.textContent).toContain("Discuss your plans");
+			expect(doc.querySelector("ol a")?.getAttribute("href")).toBe(
+				au ? booklet.urlAU : booklet.urlNZ,
+			);
+			expect(doc.body.textContent).toContain(`Contact ${site}`);
+			expect(doc.body.textContent?.includes("Australian resources")).toBe(au);
+			const anchors = Array.from(
+				doc.querySelectorAll('nav[aria-label="On this page"] a'),
+				(a) => a.getAttribute("href"),
+			);
+			expect(anchors).toEqual([
+				"#title",
+				"#guide",
+				"#downloads",
+				...(au ? ["#australia"] : []),
+			]);
+			for (const href of anchors)
+				expect(doc.querySelector(href ?? "")).toBeTruthy();
+			expect(
+				await generateMetadata({
+					params: Promise.resolve({ slug: "bequests" }),
+					searchParams: Promise.resolve({}),
+				}),
+			).toEqual({
+				title: `${au ? "Bequests in Australia" : "Bequests"} | Dignity Freedom Network`,
+				description: au ? "Australian bequest guide" : undefined,
+			});
+			vi.unstubAllEnvs();
+		},
+	);
+	it("omits a scoped menu and never revives old shared text, links or files", async () => {
+		const { doc, page } = await read("NZ", [
+			opening,
+			{ _type: "sectionNavigation", _key: "nav", showOn: "AU" },
+			{ ...downloads, downloads: [{ ...booklet, urlNZ: undefined }] },
+			{
+				_type: "richTextSection",
+				_key: "copy",
+				differentByCountry: ["body"],
+				body: [{ _type: "block" }],
+				bodyAU: [{ _type: "block" }],
+			},
+			{
+				_type: "actionSection",
+				_key: "call",
+				differentByCountry: ["primaryAction"],
+				primaryAction: { label: "Old", href: "/old" },
+				primaryActionAU: { label: "AU", href: "/au" },
+			},
+		]);
+		expect(doc.querySelector('nav[aria-label="On this page"]')).toBeNull();
+		expect(page.sections).toMatchObject([
+			{ headline: null },
+			{ downloads: [{ href: null }] },
+			{ body: null },
+			{ primaryAction: null },
+		]);
+	});
+});

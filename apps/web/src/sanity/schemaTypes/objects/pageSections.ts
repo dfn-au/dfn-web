@@ -3,7 +3,12 @@ import { DocumentTextIcon } from "@sanity/icons/DocumentText";
 import { ImageIcon } from "@sanity/icons/Image";
 import { LinkIcon } from "@sanity/icons/Link";
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { siteOptions } from "../country-fields";
+import {
+	countryFields,
+	sectionScopeLabel,
+	showOn,
+	siteOptions,
+} from "../country-fields";
 import { downloadItem } from "./downloadItem";
 
 const text = (name: string, title: string) =>
@@ -47,11 +52,30 @@ const section = (
 		title,
 		type: "object",
 		icon: BlockContentIcon,
-		fields: [navigationLabel, ...fields],
+		fields: [
+			showOn,
+			...countryFields(
+				[navigationLabel, ...fields],
+				["items", "downloads", "choices", "fullWidthPhoto"],
+			),
+		],
 		preview: {
-			select: { title: "headline", label: "navigationLabel", media: "image" },
-			prepare({ title: heading, label, media }) {
-				return { title: heading || label || title, subtitle: title, media };
+			select: {
+				title: "headline",
+				label: "navigationLabel",
+				media: "image",
+				scope: "showOn",
+				split: "differentByCountry",
+			},
+			prepare({ title: heading, label, media, scope, split }) {
+				return {
+					title:
+						(!split?.includes("headline") && heading) ||
+						(!split?.includes("navigationLabel") && label) ||
+						title,
+					subtitle: `${title} · ${sectionScopeLabel(scope)}`,
+					media: split?.includes("image") ? undefined : media,
+				};
 			},
 		},
 	});
@@ -68,7 +92,8 @@ export const pageSections = [
 				name: "alt",
 				title: "Alternative text",
 				type: "string",
-				validation: (rule) => rule.required(),
+				validation: (rule, context) =>
+					context?.hidden ? rule.skip() : rule.required(),
 			}),
 			text("caption", "Caption"),
 		],
@@ -78,7 +103,7 @@ export const pageSections = [
 		title: "Item",
 		type: "object",
 		icon: DocumentTextIcon,
-		fields: [text("title", "Title"), body()],
+		fields: countryFields([text("title", "Title"), body()]),
 		preview: { select: { title: "title" } },
 	}),
 	section("pageTitle", "Page title", [headline]),
@@ -103,6 +128,7 @@ export const pageSections = [
 		type: "object",
 		icon: LinkIcon,
 		fields: [
+			showOn,
 			defineField({
 				name: "label",
 				title: "Menu label",
@@ -113,9 +139,10 @@ export const pageSections = [
 			}),
 		],
 		preview: {
-			prepare: () => ({
+			select: { scope: "showOn" },
+			prepare: ({ scope }) => ({
 				title: "On this page",
-				subtitle: "Links to sections with navigation labels",
+				subtitle: sectionScopeLabel(scope),
 			}),
 		},
 	}),
@@ -143,11 +170,16 @@ export const pageSections = [
 	]),
 	section("valuesSection", "Values", [...copy, items]),
 	section("givingChoicesSection", "Giving choices", [
-		defineField({ ...headline, validation: (rule) => rule.required() }),
+		defineField({
+			...headline,
+			validation: (rule, context) =>
+				context?.hidden ? rule.skip() : rule.required(),
+		}),
 		defineField({
 			name: "choices",
 			type: "array",
-			validation: (rule) => rule.required().min(1),
+			validation: (rule, context) =>
+				context?.hidden ? rule.skip() : rule.required().min(1),
 			of: [
 				defineArrayMember({
 					name: "givingChoice",
@@ -156,14 +188,16 @@ export const pageSections = [
 						defineField({
 							name: "label",
 							type: "string",
-							validation: (rule) => rule.required(),
+							validation: (rule, context) =>
+								context?.hidden ? rule.skip() : rule.required(),
 						}),
 						defineField({
 							name: "country",
 							title: "Country Site",
 							type: "string",
 							options: { list: siteOptions },
-							validation: (rule) => rule.required(),
+							validation: (rule, context) =>
+								context?.hidden ? rule.skip() : rule.required(),
 						}),
 						defineField({
 							name: "destination",
@@ -177,20 +211,23 @@ export const pageSections = [
 									"Freedom from exploitation",
 								],
 							},
-							validation: (rule) => rule.required(),
+							validation: (rule, context) =>
+								context?.hidden ? rule.skip() : rule.required(),
 						}),
 						defineField({
 							name: "amount",
 							type: "number",
 							description:
 								"Use local dollars. Leave blank for a supporter-chosen amount.",
-							validation: (rule) => rule.positive().precision(2),
+							validation: (rule, context) =>
+								context?.hidden ? rule.skip() : rule.positive().precision(2),
 						}),
 						defineField({
 							name: "frequency",
 							type: "string",
 							options: { list: ["Monthly", "One-off", "Supporter choice"] },
-							validation: (rule) => rule.required(),
+							validation: (rule, context) =>
+								context?.hidden ? rule.skip() : rule.required(),
 						}),
 					],
 					preview: { select: { title: "label", subtitle: "country" } },
@@ -199,7 +236,11 @@ export const pageSections = [
 		}),
 	]),
 	section("downloadListSection", "Download list", [
-		defineField({ ...headline, validation: (rule) => rule.required() }),
+		defineField({
+			...headline,
+			validation: (rule, context) =>
+				context?.hidden ? rule.skip() : rule.required(),
+		}),
 		body(),
 		defineField({
 			name: "downloads",
@@ -208,7 +249,8 @@ export const pageSections = [
 			description:
 				"Drag entries to set their order on the page. A single resource uses the same list.",
 			of: [defineArrayMember({ type: "downloadItem" })],
-			validation: (rule) => rule.required().min(1),
+			validation: (rule, context) =>
+				context?.hidden ? rule.skip() : rule.required().min(1),
 		}),
 	]),
 	section("actionSection", "Call to action", [
