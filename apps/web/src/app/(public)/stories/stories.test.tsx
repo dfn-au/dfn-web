@@ -1,6 +1,7 @@
 import { evaluate, parse } from "groq-js";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { ContentPage } from "@/components/content-page";
 import { HOME_PAGE_QUERY, PAGE_QUERY } from "@/sanity/lib/queries";
 import Detail from "./[slug]/page";
 import Stories from "./page";
@@ -77,7 +78,7 @@ const fixtures = [listing, tag, otherTag, story, local, home, education, photo];
 async function run(
 	query: string,
 	params: Record<string, unknown>,
-	dataset = fixtures,
+	dataset: unknown[] = fixtures,
 ) {
 	return (await evaluate(parse(query), { params, dataset })).get();
 }
@@ -152,20 +153,97 @@ describe("Stories", () => {
 			vi.unstubAllEnvs();
 		}
 	});
-	it.each([HOME_PAGE_QUERY, PAGE_QUERY])(
-		"resolves a feature across the full owner scope",
-		async (query) => {
-			const params = { countrySite: "AU", slug: "education" };
-			const changed = fixtures.map((doc) =>
-				doc === story ? { ...story, title: "Updated title" } : doc,
+	it("keeps Home and existing single-story Pages in sync across their full scope", async () => {
+		const params = { countrySite: "AU", slug: "education" };
+		const changed = fixtures.map((doc) =>
+			doc === story ? { ...story, title: "Updated title" } : doc,
+		);
+		expect(
+			(await run(HOME_PAGE_QUERY, params, changed)).featuredStory.title,
+		).toBe("Updated title");
+		const page = await run(PAGE_QUERY, params, changed);
+		expect(page.relatedStories).toMatchObject([{ title: "Updated title" }]);
+		expect(
+			renderToStaticMarkup(<ContentPage page={page} chrome={null} />),
+		).toContain("Featured story");
+		const narrowed = fixtures.map((doc) =>
+			doc === story ? { ...story, publishingScope: ["AU"] } : doc,
+		);
+		expect(
+			(await run(HOME_PAGE_QUERY, params, narrowed)).featuredStory,
+		).toBeNull();
+		expect((await run(PAGE_QUERY, params, narrowed)).relatedStories).toEqual(
+			[],
+		);
+	});
+
+	it.each(["AU", "NZ"])(
+		"shows related stories in the editor’s order after the giving choices on %s",
+		async (countrySite) => {
+			const other = {
+				...story,
+				_id: "second",
+				slug: { current: "second" },
+				title: "Zebra",
+			};
+			const page = await run(PAGE_QUERY, { countrySite, slug: "focus" }, [
+				{
+					_id: "focus",
+					_type: "page",
+					slug: { current: "focus" },
+					sections: [
+						{
+							_key: "giving",
+							_type: "givingChoicesSection",
+							headline: "Give now",
+							choices: [{ ...story.choices[0], country: countrySite }],
+						},
+					],
+					relatedStories: ["second", "missing", "local", "sample"].map(
+						reference,
+					),
+				},
+				other,
+				story,
+				local,
+				tag,
+			]);
+			expect(page.relatedStories).toMatchObject([
+				{ _id: "second" },
+				{ _id: "sample" },
+			]);
+			const html = renderToStaticMarkup(
+				<ContentPage page={page} chrome={null} />,
 			);
-			expect((await run(query, params, changed)).featuredStory?.title).toBe(
-				"Updated title",
+			expect(html).toContain("Give now");
+			expect(html).toContain("Related stories");
+			expect(html.indexOf("Give now")).toBeLessThan(
+				html.indexOf("Related stories"),
 			);
-			const narrowed = fixtures.map((doc) =>
-				doc === story ? { ...story, publishingScope: ["AU"] } : doc,
-			);
-			expect((await run(query, params, narrowed)).featuredStory).toBeNull();
+			expect(
+				[...html.matchAll(/href="(\/stories\/[^"]+)"/g)].map(
+					(match) => match[1],
+				),
+			).toEqual(["/stories/second", "/stories/sample"]);
+			expect(html.match(/Give to Education/g)).toHaveLength(1);
 		},
 	);
+	it("omits the group when every story is unavailable and accepts local stories on a local Page", async () => {
+		const page = {
+			...education,
+			featuredStory: undefined,
+			relatedStories: [reference("local")],
+		};
+		const params = { slug: "education", countrySite: "NZ" };
+		const shared = await run(PAGE_QUERY, params, [page, local]);
+		expect(shared.relatedStories).toEqual([]);
+		expect(
+			renderToStaticMarkup(<ContentPage page={shared} chrome={null} />),
+		).not.toContain("Related stories");
+		const nz = await run(PAGE_QUERY, params, [
+			{ ...page, publishingScope: ["NZ"] },
+			local,
+		]);
+		expect(nz.relatedStories).toMatchObject([{ _id: "local" }]);
+	});
 });

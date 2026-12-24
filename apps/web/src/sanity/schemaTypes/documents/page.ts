@@ -2,7 +2,7 @@ import { DocumentTextIcon } from "@sanity/icons/DocumentText";
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { describeScope, pagePublishingScope } from "../country-fields";
 import { pageSectionNames } from "../objects/pageSections";
-import { featuredStory } from "./story";
+import { featuredStory, relatedStories } from "./story";
 
 export const page = defineType({
 	name: "page",
@@ -16,7 +16,6 @@ export const page = defineType({
 		],
 	},
 	fields: [
-		featuredStory,
 		defineField({
 			name: "title",
 			title: "Title",
@@ -73,6 +72,14 @@ export const page = defineType({
 							: "Start with one Page title or Introduction with image section.";
 					}),
 		}),
+		// Existing single selections stay editable until the editor switches to the list.
+		{
+			...featuredStory,
+			hidden: ({ value }) => !value,
+			description:
+				"Clear this selection to choose an ordered list of related stories.",
+		},
+		relatedStories,
 	],
 	preview: {
 		select: {

@@ -1,4 +1,4 @@
-import { defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType, isSlug } from "sanity";
 import { linkCountries } from "../../link-scope";
 import { pagePublishingScope } from "../country-fields";
 
@@ -69,11 +69,7 @@ export const story = defineType({
 
 const eligible =
 	'_type == "story" && defined(slug.current) && (!("AU" in $sites) || "AU" in publishingScope) && (!("NZ" in $sites) || "NZ" in publishingScope)';
-export const featuredStory = defineField({
-	name: "featuredStory",
-	title: "Featured story",
-	description:
-		"You can preview a draft story. Publish its intended country scope before publishing this placement.",
+const storyReference = defineArrayMember({
 	type: "reference",
 	to: [{ type: "story" }],
 	options: {
@@ -99,4 +95,30 @@ export const featuredStory = defineField({
 				"Choose a story whose draft and published scope cover every site showing this page."
 			);
 		}),
+});
+
+export const featuredStory = defineField({
+	...storyReference,
+	name: "featuredStory",
+	title: "Featured story",
+	description:
+		"You can preview a draft story. Publish its intended country scope before publishing this placement.",
+});
+
+export const relatedStories = defineField({
+	name: "relatedStories",
+	title: "Related stories",
+	description:
+		"Stories appear below the page sections in the order you choose.",
+	type: "array",
+	of: [storyReference],
+	validation: (rule) => rule.unique(),
+	hidden: ({ document, value }) => {
+		// The listing supplies its own stories. Keep any saved selections accessible after a slug change.
+		if (Array.isArray(value) && value.length) return false;
+		return (
+			Boolean(document?.featuredStory) ||
+			(isSlug(document?.slug) && document.slug.current === "stories")
+		);
+	},
 });

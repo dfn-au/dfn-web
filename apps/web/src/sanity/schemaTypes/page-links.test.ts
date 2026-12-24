@@ -10,6 +10,7 @@ const targets = [
 		["narrow", ["AU"]],
 		["drafts.narrow", ["AU", "NZ"]],
 		["drafts.new-story", ["AU", "NZ"]],
+		["shared-story", ["AU", "NZ"]],
 	].map(([id, scope]) => ({
 		_id: id,
 		_type: "story",
@@ -244,3 +245,25 @@ it.each([
 		).toBe(invalid);
 	},
 );
+
+it("validates every related story against the Page and rejects duplicates", async () => {
+	const validate = (...ids: string[]) =>
+		errors(undefined, {
+			_type: "page",
+			publishingScope: ["AU", "NZ"],
+			relatedStories: ids.map((_ref, i) => ({
+				_key: String(i),
+				_type: "reference",
+				_ref,
+			})),
+		}).then((markers) =>
+			markers.filter((marker) => marker.path[0] === "relatedStories"),
+		);
+	expect(await validate("shared-story")).toEqual([]);
+	expect(await validate("shared-story", "narrow")).toContainEqual(
+		expect.objectContaining({
+			message: expect.stringContaining("draft and published scope"),
+		}),
+	);
+	expect(await validate("shared-story", "shared-story")).not.toEqual([]);
+});

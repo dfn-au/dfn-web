@@ -2647,14 +2647,6 @@
           "type": "string"
         }
       },
-      "featuredStory": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "inline",
-          "name": "story.reference"
-        },
-        "optional": true
-      },
       "title": {
         "type": "objectAttribute",
         "value": {
@@ -2860,6 +2852,36 @@
                 }
               }
             ]
+          }
+        },
+        "optional": true
+      },
+      "featuredStory": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "story.reference"
+        },
+        "optional": true
+      },
+      "relatedStories": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "array",
+          "of": {
+            "type": "object",
+            "attributes": {
+              "_key": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
+                }
+              }
+            },
+            "rest": {
+              "type": "inline",
+              "name": "story.reference"
+            }
           }
         },
         "optional": true

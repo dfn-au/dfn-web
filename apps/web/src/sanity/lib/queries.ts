@@ -84,11 +84,11 @@ export const STORY_QUERY = defineQuery(
 	`*[${ELIGIBLE_STORY} && slug.current == $slug][0]{${STORY_FIELDS},body${RICH_TEXT_PROJECTION}}`,
 );
 // Recheck the entire placement scope in case the story scope changes later.
-const FEATURED = `"featuredStory":featuredStory->{
- "card":select(${ELIGIBLE_STORY} &&
+const ELIGIBLE_PLACEMENT = `${ELIGIBLE_STORY} &&
  (!("AU" in coalesce(^.publishingScope, ["AU","NZ"])) || "AU" in publishingScope) &&
- (!("NZ" in coalesce(^.publishingScope, ["AU","NZ"])) || "NZ" in publishingScope)
- => {${STORY_FIELDS}})
+ (!("NZ" in coalesce(^.publishingScope, ["AU","NZ"])) || "NZ" in publishingScope)` as const;
+const FEATURED = `"featuredStory":featuredStory->{
+ "card":select(${ELIGIBLE_PLACEMENT} => {${STORY_FIELDS}})
 }.card` as const;
 export const HOME_PAGE_QUERY = defineQuery(
 	`*[_type == "homePage" && _id == "${HOME_PAGE_DOCUMENT_ID}"][0]{
@@ -125,7 +125,8 @@ export const PAGE_QUERY = defineQuery(
     _id,
     title,
     description,
-    slug, ${FEATURED},
+    slug,
+    "relatedStories": (coalesce(relatedStories, [featuredStory])[]->)[${ELIGIBLE_PLACEMENT}]{${STORY_FIELDS}},
     sections[_type != "givingChoicesSection" || count(${localChoices}) > 0]{
       _key, _type, navigationLabel,
       _type == "pageTitle" => {headline},

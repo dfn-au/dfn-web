@@ -70,11 +70,13 @@ export function StoryGiving({ story }: { story: Story }) {
 }
 export function StoryCard({
 	story,
-	featured = false,
+	variant = "listing",
 }: {
 	story: Story;
-	featured?: boolean;
+	variant?: "listing" | "featured" | "related";
 }) {
+	const featured = variant === "featured";
+	const Heading = variant === "related" ? "h3" : "h2";
 	const tags = story.tags
 		?.filter((tag) => tag?.title)
 		.map((tag) => tag.title)
@@ -95,18 +97,18 @@ export function StoryCard({
 						: tags}
 				</Eyebrow>
 			)}
-			<h2 className="max-w-[26ch] font-display text-[clamp(28px,4cqi,40px)] leading-[1.12] text-balance break-words">
+			<Heading className="max-w-[26ch] font-display text-[clamp(28px,4cqi,40px)] leading-[1.12] text-balance break-words">
 				<NavigationLink href={`/stories/${stegaClean(story.slug)}`}>
 					{story.title}
 					<span className="ml-2 whitespace-nowrap text-accent">
 						<Arrow />
 					</span>
 				</NavigationLink>
-			</h2>
+			</Heading>
 			<p className="mt-3 mb-4 max-w-[55ch] text-copy leading-relaxed text-muted">
 				{story.summary}
 			</p>
-			{!featured && <StoryGiving story={story} />}
+			{variant === "listing" && <StoryGiving story={story} />}
 		</article>
 	);
 }

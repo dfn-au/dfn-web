@@ -20,7 +20,7 @@ describe("general content pages", () => {
 					title: null,
 					description: null,
 					slug: null,
-					featuredStory: null,
+					relatedStories: [],
 					sections: null,
 				}}
 				chrome={null}
@@ -37,7 +37,7 @@ describe("general content pages", () => {
 					title: "Example page",
 					description: null,
 					slug: { _type: "slug", current: "example" },
-					featuredStory: null,
+					relatedStories: [],
 					sections: [
 						{
 							_key: "title",
@@ -128,7 +128,7 @@ describe("general content pages", () => {
 					title: "Authored page",
 					description: null,
 					slug: { _type: "slug", current: "page" },
-					featuredStory: null,
+					relatedStories: [],
 					sections: [
 						{
 							_key: "title",
