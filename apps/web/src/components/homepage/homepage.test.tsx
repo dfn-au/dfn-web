@@ -54,6 +54,7 @@ function contentWithImages() {
 				asset: { _id: "image-photo", url: `https://cdn.sanity.io/${_key}.jpg` },
 			},
 		})),
+		featuredStory: null,
 		featuredExample: {
 			eyebrow: "Example",
 			headline: "An example",
@@ -151,6 +152,7 @@ describe("Sanity homepage", () => {
 					footer: null,
 					areas: null,
 					introduction: null,
+					featuredStory: null,
 					featuredExample: null,
 					involvement: null,
 					signup: null,

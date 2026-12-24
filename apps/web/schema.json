@@ -191,105 +191,16 @@
             "of": {
               "type": "object",
               "attributes": {
-                "label": {
+                "_key": {
                   "type": "objectAttribute",
                   "value": {
                     "type": "string"
-                  },
-                  "optional": true
-                },
-                "country": {
-                  "type": "objectAttribute",
-                  "value": {
-                    "type": "union",
-                    "of": [
-                      {
-                        "type": "string",
-                        "value": "AU"
-                      },
-                      {
-                        "type": "string",
-                        "value": "NZ"
-                      }
-                    ]
-                  },
-                  "optional": true
-                },
-                "destination": {
-                  "type": "objectAttribute",
-                  "value": {
-                    "type": "union",
-                    "of": [
-                      {
-                        "type": "string",
-                        "value": "Where most needed"
-                      },
-                      {
-                        "type": "string",
-                        "value": "Education"
-                      },
-                      {
-                        "type": "string",
-                        "value": "Healthcare"
-                      },
-                      {
-                        "type": "string",
-                        "value": "Economic empowerment"
-                      },
-                      {
-                        "type": "string",
-                        "value": "Freedom from exploitation"
-                      }
-                    ]
-                  },
-                  "optional": true
-                },
-                "amount": {
-                  "type": "objectAttribute",
-                  "value": {
-                    "type": "number"
-                  },
-                  "optional": true
-                },
-                "frequency": {
-                  "type": "objectAttribute",
-                  "value": {
-                    "type": "union",
-                    "of": [
-                      {
-                        "type": "string",
-                        "value": "Monthly"
-                      },
-                      {
-                        "type": "string",
-                        "value": "One-off"
-                      },
-                      {
-                        "type": "string",
-                        "value": "Supporter choice"
-                      }
-                    ]
-                  },
-                  "optional": true
-                },
-                "_type": {
-                  "type": "objectAttribute",
-                  "value": {
-                    "type": "string",
-                    "value": "givingChoice"
                   }
                 }
               },
               "rest": {
-                "type": "object",
-                "attributes": {
-                  "_key": {
-                    "type": "objectAttribute",
-                    "value": {
-                      "type": "string"
-                    }
-                  }
-                }
+                "type": "inline",
+                "name": "givingChoice"
               }
             }
           },
@@ -946,6 +857,103 @@
           "type": "objectAttribute",
           "value": {
             "type": "string"
+          },
+          "optional": true
+        }
+      }
+    }
+  },
+  {
+    "name": "givingChoice",
+    "type": "type",
+    "value": {
+      "type": "object",
+      "attributes": {
+        "_type": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string",
+            "value": "givingChoice"
+          }
+        },
+        "label": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "country": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "AU"
+              },
+              {
+                "type": "string",
+                "value": "NZ"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "destination": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "Where most needed"
+              },
+              {
+                "type": "string",
+                "value": "Education"
+              },
+              {
+                "type": "string",
+                "value": "Healthcare"
+              },
+              {
+                "type": "string",
+                "value": "Economic empowerment"
+              },
+              {
+                "type": "string",
+                "value": "Freedom from exploitation"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "amount": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "number"
+          },
+          "optional": true
+        },
+        "frequency": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "Monthly"
+              },
+              {
+                "type": "string",
+                "value": "One-off"
+              },
+              {
+                "type": "string",
+                "value": "Supporter choice"
+              }
+            ]
           },
           "optional": true
         }
@@ -2531,6 +2539,80 @@
     }
   },
   {
+    "name": "storyTag",
+    "type": "document",
+    "attributes": {
+      "_id": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_type": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string",
+          "value": "storyTag"
+        }
+      },
+      "_createdAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_updatedAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_rev": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "title": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      }
+    }
+  },
+  {
+    "type": "type",
+    "name": "story.reference",
+    "value": {
+      "type": "object",
+      "attributes": {
+        "_ref": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          }
+        },
+        "_type": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string",
+            "value": "reference"
+          }
+        },
+        "_weak": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "boolean"
+          },
+          "optional": true
+        }
+      },
+      "dereferencesTo": "story"
+    }
+  },
+  {
     "name": "page",
     "type": "document",
     "attributes": {
@@ -2773,6 +2855,203 @@
           }
         },
         "optional": true
+      },
+      "featuredStory": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "story.reference"
+        },
+        "optional": true
+      },
+      "relatedStories": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "array",
+          "of": {
+            "type": "object",
+            "attributes": {
+              "_key": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
+                }
+              }
+            },
+            "rest": {
+              "type": "inline",
+              "name": "story.reference"
+            }
+          }
+        },
+        "optional": true
+      }
+    }
+  },
+  {
+    "name": "slug",
+    "type": "type",
+    "value": {
+      "type": "object",
+      "attributes": {
+        "_type": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string",
+            "value": "slug"
+          }
+        },
+        "current": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "source": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        }
+      }
+    }
+  },
+  {
+    "name": "homePage",
+    "type": "document",
+    "attributes": {
+      "_id": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_type": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string",
+          "value": "homePage"
+        }
+      },
+      "_createdAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_updatedAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_rev": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "featuredStory": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "story.reference"
+        },
+        "optional": true
+      },
+      "title": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "description": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "hero": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "homepageHero"
+        },
+        "optional": true
+      },
+      "introduction": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "homepageIntroduction"
+        },
+        "optional": true
+      },
+      "areas": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "array",
+          "of": {
+            "type": "object",
+            "attributes": {
+              "_key": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
+                }
+              }
+            },
+            "rest": {
+              "type": "inline",
+              "name": "programmeFeature"
+            }
+          }
+        },
+        "optional": true
+      },
+      "featuredExample": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "homepageExample"
+        },
+        "optional": true
+      },
+      "involvement": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "homepageInvolvement"
+        },
+        "optional": true
+      },
+      "signup": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "homepageSignup"
+        },
+        "optional": true
+      },
+      "header": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "homepageHeader"
+        },
+        "optional": true
+      },
+      "footer": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "homepageFooter"
+        },
+        "optional": true
       }
     }
   },
@@ -2865,37 +3144,37 @@
     }
   },
   {
-    "name": "slug",
     "type": "type",
+    "name": "storyTag.reference",
     "value": {
       "type": "object",
       "attributes": {
+        "_ref": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          }
+        },
         "_type": {
           "type": "objectAttribute",
           "value": {
             "type": "string",
-            "value": "slug"
+            "value": "reference"
           }
         },
-        "current": {
+        "_weak": {
           "type": "objectAttribute",
           "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "source": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
+            "type": "boolean"
           },
           "optional": true
         }
-      }
+      },
+      "dereferencesTo": "storyTag"
     }
   },
   {
-    "name": "homePage",
+    "name": "story",
     "type": "document",
     "attributes": {
       "_id": {
@@ -2908,7 +3187,7 @@
         "type": "objectAttribute",
         "value": {
           "type": "string",
-          "value": "homePage"
+          "value": "story"
         }
       },
       "_createdAt": {
@@ -2936,30 +3215,40 @@
         },
         "optional": true
       },
-      "description": {
+      "slug": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "slug"
+        },
+        "optional": true
+      },
+      "publishingScope": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "array",
+          "of": {
+            "type": "string"
+          }
+        },
+        "optional": true
+      },
+      "summary": {
         "type": "objectAttribute",
         "value": {
           "type": "string"
         },
         "optional": true
       },
-      "hero": {
+      "body": {
         "type": "objectAttribute",
         "value": {
           "type": "inline",
-          "name": "homepageHero"
+          "name": "blockContent"
         },
         "optional": true
       },
-      "introduction": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "inline",
-          "name": "homepageIntroduction"
-        },
-        "optional": true
-      },
-      "areas": {
+      "tags": {
         "type": "objectAttribute",
         "value": {
           "type": "array",
@@ -2975,49 +3264,39 @@
             },
             "rest": {
               "type": "inline",
-              "name": "programmeFeature"
+              "name": "storyTag.reference"
             }
           }
         },
         "optional": true
       },
-      "featuredExample": {
+      "image": {
         "type": "objectAttribute",
         "value": {
           "type": "inline",
-          "name": "homepageExample"
+          "name": "sectionImage"
         },
         "optional": true
       },
-      "involvement": {
+      "choices": {
         "type": "objectAttribute",
         "value": {
-          "type": "inline",
-          "name": "homepageInvolvement"
-        },
-        "optional": true
-      },
-      "signup": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "inline",
-          "name": "homepageSignup"
-        },
-        "optional": true
-      },
-      "header": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "inline",
-          "name": "homepageHeader"
-        },
-        "optional": true
-      },
-      "footer": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "inline",
-          "name": "homepageFooter"
+          "type": "array",
+          "of": {
+            "type": "object",
+            "attributes": {
+              "_key": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
+                }
+              }
+            },
+            "rest": {
+              "type": "inline",
+              "name": "givingChoice"
+            }
+          }
         },
         "optional": true
       }

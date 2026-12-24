@@ -10,6 +10,7 @@ import {
 } from "@/components/site/primitives";
 import { urlFor } from "@/sanity/lib/image";
 import { PageBody } from "../portable-text";
+import { GivingChoices } from "../site/giving-choices";
 import { DownloadList } from "./download-list";
 import type { PageSection, SectionImage, SectionLink } from "./types";
 
@@ -20,6 +21,21 @@ const heading =
 	"font-display text-[34px] leading-[1.15] font-normal tracking-[-.8px] @desktop:text-[40px]";
 const bodyClass =
 	"max-w-[60ch] text-copy leading-[1.75] text-muted [&_p]:mt-0 [&_p]:mb-5 [&_p:last-child]:mb-0 [&_p]:leading-[1.75]";
+
+// Downloads supply their own gap. Topics and actions already have a top margin or padding.
+function spaceAfterText(next?: PageSection) {
+	switch (next?._type) {
+		case "downloadListSection":
+			return "";
+		case "richTextSection":
+		case "actionSection":
+		case "givingChoicesSection":
+			return "pb-6";
+		default:
+			return "pb-16 @desktop:pb-24";
+	}
+}
+
 function Body({
 	value,
 	className = bodyClass,
@@ -147,7 +163,7 @@ export function RenderSections({
 							<section
 								id={id}
 								key={id}
-								className={`${reading} wrap-anywhere ${sections[index + 1]?._type === "downloadListSection" ? "" : "pb-16 @desktop:pb-24"}`}
+								className={`${reading} scroll-mt-6 wrap-anywhere ${spaceAfterText(sections[index + 1])}`}
 							>
 								<PageBody value={section.body ?? []} />
 							</section>
@@ -373,7 +389,7 @@ export function RenderSections({
 					case "numberedSection":
 						content = (
 							<div
-								className={`${width} grid gap-8 py-12 @desktop:grid-cols-[.8fr_1.2fr] @desktop:gap-20 @desktop:py-20`}
+								className={`${width} grid gap-8 pb-12 @desktop:grid-cols-[.8fr_1.2fr] @desktop:gap-20 @desktop:pb-20 ${sections[index - 1]?._type === "introSection" ? "" : "pt-12 @desktop:pt-20"}`}
 							>
 								<div>
 									{section.eyebrow && (
@@ -455,36 +471,10 @@ export function RenderSections({
 								<h2 id={titleId} className={heading}>
 									<Headline text={section.headline} />
 								</h2>
-								<ul className="mt-6 grid gap-x-5 @tablet:grid-cols-2 @desktop:grid-cols-[repeat(auto-fit,minmax(165px,1fr))]">
-									{section.choices?.map((choice) => {
-										const nz = stegaClean(choice.country) === "NZ";
-										const currency = nz ? "NZD" : "AUD";
-										const frequency = stegaClean(choice.frequency);
-										return (
-											<li key={choice._key}>
-												<NavigationLink
-													href={section.donateHref}
-													className="flex h-full items-center justify-between gap-3 border-t border-rule py-4 text-accent hover:underline @desktop:flex-col @desktop:items-start"
-												>
-													<span>
-														<strong className="font-display text-xl leading-tight font-medium text-ink">
-															{choice.label}
-														</strong>
-														<span className="mt-2 block text-sm text-muted">
-															{choice.destination} ·{" "}
-															{choice.amount == null
-																? `Any amount in ${currency}`
-																: `${currency} $${choice.amount.toLocaleString("en-AU", { minimumFractionDigits: Number.isInteger(choice.amount) ? 0 : 2 })}`}
-															{frequency !== "Supporter choice" &&
-																` · ${frequency}`}
-														</span>
-													</span>
-													<Arrow />
-												</NavigationLink>
-											</li>
-										);
-									})}
-								</ul>
+								<GivingChoices
+									choices={section.choices}
+									href={section.donateHref}
+								/>
 							</div>
 						);
 						break;

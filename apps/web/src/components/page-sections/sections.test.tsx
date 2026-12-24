@@ -73,6 +73,12 @@ describe("buildable content pages", () => {
 				headline: "A new story",
 			},
 			original[2],
+			{
+				_key: "receipts",
+				_type: "richTextSection",
+				navigationLabel: "Receipts",
+				body: [],
+			},
 		];
 		const markup = renderToStaticMarkup(
 			<RenderSections title="Edited page" sections={sections} />,
@@ -82,7 +88,7 @@ describe("buildable content pages", () => {
 		const links = [...nav.matchAll(/href="#([^"]+)"/g)].map(
 			(match) => match[1],
 		);
-		expect(links).toEqual(["values", "new-story", "purpose"]);
+		expect(links).toEqual(["values", "new-story", "purpose", "receipts"]);
 		expect(nav).not.toContain("Goals");
 		for (const id of links) expect(markup).toContain(`id="${id}"`);
 		expect([...markup.matchAll(/<h1\b/g)]).toHaveLength(1);
