@@ -100,53 +100,75 @@ export type SiteChrome = NonNullable<
 	SITE_CHROME_QUERY_RESULT | StegaBranded<SITE_CHROME_QUERY_RESULT>
 >;
 
+// Resolve before projecting nested links, files and rich text. A missing local
+// value stays empty even when a previous shared value is still stored.
+const field = <Name extends string>(name: Name) =>
+	`"${name}": select("${name}" in differentByCountry => select(
+    $countrySite == "AU" => ${name}AU,
+    $countrySite == "NZ" => ${name}NZ
+  ), ${name})` as const;
+const resource = <Name extends string>(name: Name) =>
+	`select("resource" in differentByCountry => select(
+    $countrySite == "AU" => ${name}AU,
+    $countrySite == "NZ" => ${name}NZ
+  ), ${name})` as const;
+const pageCopy =
+	`${field("eyebrow")}, ${field("headline")}, ${field("body")}${RICH_TEXT_PROJECTION}` as const;
+const sectionImage =
+	`${field("image")}{_type, alt, caption, crop, hotspot, asset->{_id, url}}` as const;
+const sectionItems =
+	`items[]{_key, ${field("title")}, ${field("body")}${RICH_TEXT_PROJECTION}}` as const;
+
 // Pages without a saved Publishing Scope remain available on both sites.
 export const PAGE_QUERY = defineQuery(
 	`*[_type == "page" && slug.current == $slug &&
     (!defined(publishingScope) || $countrySite in publishingScope)][0]{
     _id,
     title,
-    description,
+    ${field("browserTitle")}, ${field("description")},
     slug,
-    sections[_type != "givingChoicesSection" || count(${localChoices}) > 0]{
-      _key, _type, navigationLabel,
-      _type == "pageTitle" => {headline},
-      _type == "richTextSection" => {body${RICH_TEXT_PROJECTION}},
+    sections[
+      (!defined(showOn) || showOn == "page" || showOn == $countrySite) &&
+      (_type != "givingChoicesSection" || count(${localChoices}) > 0)
+    ]{
+      _key, _type, ${field("navigationLabel")},
+      _type == "pageTitle" => {${field("headline")}},
+      _type == "richTextSection" => {${field("body")}${RICH_TEXT_PROJECTION}},
       _type == "introSection" => {
-        eyebrow, headline, body${RICH_TEXT_PROJECTION}, accentText, lead, fullWidthPhoto,
-        image{_type, alt, caption, crop, hotspot, asset->{_id, url}}
+        ${pageCopy}, ${field("accentText")}, ${field("lead")}, fullWidthPhoto,
+        ${sectionImage}
       },
       _type == "imageTextSection" => {
-        eyebrow, headline, body${RICH_TEXT_PROJECTION},
-        image{_type, alt, caption, crop, hotspot, asset->{_id, url}},
-        noteTitle, noteBody${RICH_TEXT_PROJECTION}
+        ${pageCopy},
+        ${sectionImage},
+        ${field("noteTitle")}, ${field("noteBody")}${RICH_TEXT_PROJECTION}
       },
       _type == "statementSection" => {
-        eyebrow, headline, body${RICH_TEXT_PROJECTION}, statementLabel, statement, attribution
+        ${pageCopy}, ${field("statementLabel")}, ${field("statement")}, ${field("attribution")}
       },
       _type == "valuesSection" => {
-        eyebrow, headline, body${RICH_TEXT_PROJECTION},
-        items[]{_key, title, body${RICH_TEXT_PROJECTION}}
+        ${pageCopy},
+        ${sectionItems}
       },
       _type == "numberedSection" => {
-        eyebrow, headline, body${RICH_TEXT_PROJECTION},
-        items[]{_key, title, body${RICH_TEXT_PROJECTION}}, link{${LINK_FIELDS}}
+        ${pageCopy},
+        ${sectionItems}, ${field("link")}{${LINK_FIELDS}}
       },
       _type == "givingChoicesSection" => {
-        headline, "donateHref": ${countryDonateHref}, "choices": ${localChoices}{_key, label, country, destination, amount, frequency}
+        ${field("headline")}, "donateHref": ${countryDonateHref}, "choices": ${localChoices}{_key, label, country, destination, amount, frequency}
       },
       _type == "downloadListSection" => {
-        headline, body${RICH_TEXT_PROJECTION},
+        ${field("headline")}, ${field("body")}${RICH_TEXT_PROJECTION},
         downloads[]{
-          _key, title, date,
-          "href": select(defined(file.asset) => file.asset->url, url),
-          "extension": select(defined(file.asset) => file.asset->extension)
+          _key, ${field("title")}, ${field("date")},
+          "href": select(defined(${resource("file")}.asset) => ${resource("file")}.asset->url, ${resource("url")}),
+          "extension": select(defined(${resource("file")}.asset) => ${resource("file")}.asset->extension)
         }
       },
       _type == "actionSection" => {
-        eyebrow, headline, body${RICH_TEXT_PROJECTION},
-        links[]{_key, ${LINK_FIELDS}}[defined(href)], actionTitle, actionBody${RICH_TEXT_PROJECTION},
-        primaryAction{${LINK_FIELDS}}, secondaryAction{${LINK_FIELDS}}
+        ${pageCopy},
+        ${field("links")}[]{_key, ${LINK_FIELDS}}[defined(href)], ${field("actionTitle")}, ${field("actionBody")}${RICH_TEXT_PROJECTION},
+        ${field("primaryAction")}{${LINK_FIELDS}}, ${field("secondaryAction")}{${LINK_FIELDS}}
       }
     }
   }`,
