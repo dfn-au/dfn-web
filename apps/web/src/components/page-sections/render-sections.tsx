@@ -547,9 +547,7 @@ export function RenderSections({
 								className={`${width} grid gap-6 pb-7 @desktop:grid-cols-2 @desktop:gap-14 @desktop:pb-9 ${sections[index - 1]?._type === "introSection" ? "" : "pt-7 @desktop:pt-9"}`}
 							>
 								<div>
-									<h2 id={titleId} className={`${heading} mb-3`}>
-										<Headline text={section.headline} />
-									</h2>
+									{subheading(`${heading} mb-3`)}
 									<Body value={section.body} />
 								</div>
 								<OfficeDetails office={section.office} />
