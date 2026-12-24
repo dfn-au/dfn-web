@@ -116,11 +116,16 @@ describe("Bequests on both Country Sites", () => {
 		]);
 	});
 	it("shows the current site's footer office, following later edits to it", async () => {
-		const sections = [opening, localOffice];
+		const sections = [
+			opening,
+			{ _type: "sectionNavigation", _key: "menu" },
+			localOffice,
+		];
 		const details = async (site: string, home?: unknown) => {
 			const { doc } = await read(site, sections, home);
 			return {
-				text: doc.querySelector("#office address")?.textContent,
+				text: doc.querySelector("#office")?.textContent,
+				menu: doc.querySelector('nav a[href="#office"]')?.textContent,
 				links: Array.from(doc.querySelectorAll("#office a"), (a) =>
 					a.getAttribute("href"),
 				),
@@ -128,23 +133,34 @@ describe("Bequests on both Country Sites", () => {
 		};
 		const au = await details("AU");
 		expect(au.links).toEqual(["tel:1800000000", "mailto:au@example.org"]);
-		expect(au.text).toContain("Australia address");
+		for (const text of ["in Australia", "1800 000 000", "Australia address"])
+			expect(au.text).toContain(text);
+		expect(au.menu).toContain("Talk to us");
 		const nz = await details("NZ");
 		expect(nz.links).toEqual(["tel:+64200000000", "mailto:nz@example.org"]);
-		expect(nz.text).toContain("New Zealand address");
+		for (const text of [
+			"in New Zealand",
+			"020 000 0000",
+			"New Zealand address",
+		])
+			expect(nz.text).toContain(text);
 
 		const [auOffice, nzOffice] = homePage.footer.offices;
 		const moved = {
 			...homePage,
 			footer: {
-				offices: [auOffice, { ...nzOffice, email: "new@example.org" }],
+				offices: [
+					auOffice,
+					// Studio previews append invisible characters to text values.
+					{ ...nzOffice, email: `new@example.org${"\u200b".repeat(16)}` },
+				],
 			},
 		};
 		expect((await details("NZ", moved)).links).toContain(
 			"mailto:new@example.org",
 		);
 		const auOnly = { ...homePage, footer: { offices: [auOffice] } };
-		expect((await details("NZ", auOnly)).links).toEqual([]);
+		expect(await details("NZ", auOnly)).toEqual({ links: [] });
 	});
 
 	it("removes empty local items before numbering and skips blank menu labels", async () => {

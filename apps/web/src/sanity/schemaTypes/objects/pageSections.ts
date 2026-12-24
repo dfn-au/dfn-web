@@ -315,7 +315,9 @@ export const pageSections = [
 			description:
 				"Each site shows its own office phone, email and address below this headline. Edit those details under Home Page → Header and footer → Footer → Offices.",
 			validation: (rule, context) =>
-				context?.hidden ? rule.skip() : rule.required(),
+				context?.hidden
+					? rule.skip()
+					: rule.required().regex(/\S/, "non-blank headline"),
 		}),
 		body(),
 	]),

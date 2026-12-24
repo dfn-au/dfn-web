@@ -32,12 +32,17 @@ export const opening = {
 	headline: "Previous headline",
 	headlineAU: "Leave a gift in your will",
 };
-const office = (country: string, tel: string, email: string) => ({
+const office = (
+	country: string,
+	phone: string,
+	tel: string,
+	email: string,
+) => ({
 	_key: country,
 	_type: "homepageOffice",
 	country,
 	address: body(`${country} address`),
-	phone: tel,
+	phone,
 	tel,
 	email,
 });
@@ -46,8 +51,8 @@ export const homePage = {
 	_type: "homePage",
 	footer: {
 		offices: [
-			office("Australia", "1800000000", "au@example.org"),
-			office("New Zealand", "+64200000000", "nz@example.org"),
+			office("Australia", "1800 000 000", "1800000000", "au@example.org"),
+			office("New Zealand", "020 000 0000", "+64200000000", "nz@example.org"),
 		],
 	},
 };
@@ -55,7 +60,9 @@ export const localOffice = {
 	_key: "office",
 	_type: "officeSection",
 	navigationLabel: "Talk to us",
-	headline: "Talk to us",
+	differentByCountry: ["headline"],
+	headlineAU: "Talk to us in Australia",
+	headlineNZ: "Talk to us in New Zealand",
 };
 export const bequests = {
 	_id: "bequests",

@@ -67,6 +67,8 @@ const HEADER_PROJECTION = `header {
 const LOCAL_OFFICE =
 	'offices[country == select($countrySite == "AU" => "Australia", $countrySite == "NZ" => "New Zealand")]';
 const OFFICE_FIELDS = "_key, country, address, phone, tel, email";
+const FOOTER_OFFICE =
+	`*[_type == "homePage" && _id == "${HOME_PAGE_DOCUMENT_ID}"][0].footer.${LOCAL_OFFICE}` as const;
 
 const FOOTER_PROJECTION = `footer {
   summary, navigationTitle,
@@ -133,7 +135,8 @@ export const PAGE_QUERY = defineQuery(
     slug,
     sections[
       (!defined(showOn) || showOn == "page" || showOn == $countrySite) &&
-      (_type != "givingChoicesSection" || count(${localChoices}) > 0)
+      (_type != "givingChoicesSection" || count(${localChoices}) > 0) &&
+      (_type != "officeSection" || count(${FOOTER_OFFICE}) > 0)
     ]{
       _key, _type, ${field("navigationLabel")},
       _type == "pageTitle" => {${field("headline")}},
@@ -171,7 +174,7 @@ export const PAGE_QUERY = defineQuery(
       },
       _type == "officeSection" => {
         ${field("headline")}, ${field("body")}${RICH_TEXT_PROJECTION},
-        "office": *[_type == "homePage" && _id == "${HOME_PAGE_DOCUMENT_ID}"][0].footer.${LOCAL_OFFICE}[0]{${OFFICE_FIELDS}}
+        "office": ${FOOTER_OFFICE}[0]{${OFFICE_FIELDS}}
       },
       _type == "actionSection" => {
         ${pageCopy},
