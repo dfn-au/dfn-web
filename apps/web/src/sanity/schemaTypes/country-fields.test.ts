@@ -169,5 +169,17 @@ describe("Country fields in Studio", () => {
 		expect(await errors([opening, education], ["NZ"])).toContainEqual(
 			expect.stringContaining("Add a choice"),
 		);
+		const giving = workspace.schema.get("givingChoicesSection");
+		if (giving?.jsonType !== "object")
+			throw new Error("Expected a giving section");
+		const control = giving.fields.find((field) => field.name === "showOn");
+		expect(control?.type.options?.list).toContainEqual({
+			title: "Keep hidden",
+			value: "hidden",
+		});
+		expect(control?.type.hidden).toBeFalsy();
+		expect(
+			await errors([opening, { ...education, showOn: "hidden" }], ["NZ"]),
+		).toEqual([]);
 	});
 });

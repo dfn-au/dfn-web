@@ -135,4 +135,22 @@ describe("Bequests on both Country Sites", () => {
 		expect(doc.querySelector("dt")?.textContent).toBe("Shared item");
 		expect(doc.querySelector('nav[aria-label="On this page"]')).toBeNull();
 	});
+
+	it("omits lists with no visible rows and defaults a blank preview heading to the page title", async () => {
+		const items = [
+			{
+				_key: "only",
+				_type: "sectionItem",
+				titleAU: "AU",
+				differentByCountry: ["title"],
+			},
+		];
+		const { doc } = await read("NZ", [
+			{ ...opening, headlineNZ: ` ${"\u200b".repeat(16)}` },
+			{ _type: "numberedSection", _key: "steps", headline: "Steps", items },
+			{ _type: "valuesSection", _key: "values", headline: "Values", items },
+		]);
+		expect(doc.querySelector("h1")?.textContent).toBe("Bequests");
+		expect(doc.querySelector("ol,dl")).toBeNull();
+	});
 });

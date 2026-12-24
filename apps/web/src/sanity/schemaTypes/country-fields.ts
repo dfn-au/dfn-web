@@ -47,7 +47,8 @@ export const pagePublishingScope = defineField({
 // Keep an incompatible saved selection visible so the editor can resolve it.
 // Section visibility is limited by the page. Giving choices also respect the section.
 export function SiteInput(props: StringInputProps) {
-	const path = props.path.at(-1) === "showOn" ? [] : props.path;
+	const sectionScope = props.path.at(-1) === "showOn";
+	const path = sectionScope ? [] : props.path;
 	const sites = pageSites(useFormValue([]) as LinkOwner, path);
 	const options = props.schemaType.options;
 	const list = options?.list?.filter((option) => {
@@ -59,10 +60,13 @@ export function SiteInput(props: StringInputProps) {
 	});
 	return props.renderDefault({
 		...props,
+		// Existing sections inherit the page without a stored selection.
+		value: props.value ?? (sectionScope ? "page" : undefined),
 		schemaType: { ...props.schemaType, options: { ...options, list } },
 	});
 }
 
+// Single-site pages still need Keep hidden when a section has no local content.
 export const showOn = defineField({
 	name: "showOn",
 	title: "Show on",
@@ -78,8 +82,6 @@ export const showOn = defineField({
 	},
 	initialValue: "page",
 	components: { input: SiteInput },
-	hidden: ({ document, value }) =>
-		pageSites(document).length < 2 && (!value || value === "page"),
 	validation: (rule) =>
 		rule.custom(
 			(value, { document }) =>
