@@ -20,6 +20,21 @@ const heading =
 	"font-display text-[34px] leading-[1.15] font-normal tracking-[-.8px] @desktop:text-[40px]";
 const bodyClass =
 	"max-w-[60ch] text-copy leading-[1.75] text-muted [&_p]:mt-0 [&_p]:mb-5 [&_p:last-child]:mb-0 [&_p]:leading-[1.75]";
+
+// Downloads supply their own gap. Topics and actions already have a top margin or padding.
+function spaceAfterText(next?: PageSection) {
+	switch (next?._type) {
+		case "downloadListSection":
+			return "";
+		case "richTextSection":
+		case "actionSection":
+		case "givingChoicesSection":
+			return "pb-6";
+		default:
+			return "pb-16 @desktop:pb-24";
+	}
+}
+
 function Body({
 	value,
 	className = bodyClass,
@@ -147,7 +162,7 @@ export function RenderSections({
 							<section
 								id={id}
 								key={id}
-								className={`${reading} wrap-anywhere ${sections[index + 1]?._type === "downloadListSection" ? "" : "pb-16 @desktop:pb-24"}`}
+								className={`${reading} scroll-mt-6 wrap-anywhere ${spaceAfterText(sections[index + 1])}`}
 							>
 								<PageBody value={section.body ?? []} />
 							</section>
@@ -373,7 +388,7 @@ export function RenderSections({
 					case "numberedSection":
 						content = (
 							<div
-								className={`${width} grid gap-8 py-12 @desktop:grid-cols-[.8fr_1.2fr] @desktop:gap-20 @desktop:py-20`}
+								className={`${width} grid gap-8 pb-12 @desktop:grid-cols-[.8fr_1.2fr] @desktop:gap-20 @desktop:pb-20 ${sections[index - 1]?._type === "introSection" ? "" : "pt-12 @desktop:pt-20"}`}
 							>
 								<div>
 									{section.eyebrow && (
@@ -470,7 +485,7 @@ export function RenderSections({
 														<strong className="font-display text-xl leading-tight font-medium text-ink">
 															{choice.label}
 														</strong>
-														<span className="mt-2 block text-sm text-muted">
+														<span className="mt-2 block text-sm text-balance text-muted">
 															{choice.destination} ·{" "}
 															{choice.amount == null
 																? `Any amount in ${currency}`
