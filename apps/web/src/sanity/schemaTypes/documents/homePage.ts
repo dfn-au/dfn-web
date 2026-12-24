@@ -1,5 +1,6 @@
 import { HomeIcon } from "@sanity/icons/Home";
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { featuredStory } from "./story";
 
 export const homePage = defineType({
 	name: "homePage",
@@ -12,6 +13,7 @@ export const homePage = defineType({
 		{ name: "search", title: "Search appearance" },
 	],
 	fields: [
+		{ ...featuredStory, group: "content" },
 		defineField({
 			name: "title",
 			title: "Page title",
@@ -52,7 +54,13 @@ export const homePage = defineType({
 			name: "featuredExample",
 			type: "homepageExample",
 			group: "content",
-			validation: (rule) => rule.required(),
+			hidden: ({ document }) => Boolean(document?.featuredStory),
+			validation: (rule) =>
+				rule.custom(
+					(example, context) =>
+						Boolean(example || context.document?.featuredStory) ||
+						"Add a featured example or select a featured story.",
+				),
 		}),
 		defineField({
 			name: "involvement",

@@ -6,6 +6,16 @@ import { LINK_TARGET_FILTER, linkCountries } from "../link-scope";
 import { schema } from "./index";
 
 const targets = [
+	...[
+		["narrow", ["AU"]],
+		["drafts.narrow", ["AU", "NZ"]],
+		["drafts.new-story", ["AU", "NZ"]],
+	].map(([id, scope]) => ({
+		_id: id,
+		_type: "story",
+		slug: { current: "story" },
+		publishingScope: scope,
+	})),
 	{ _id: "homePage", _type: "homePage" },
 	...[
 		["shared", ["AU", "NZ"]],
@@ -56,7 +66,7 @@ const link = (id: string) => ({
 	label: "Link",
 	page: { _type: "reference", _ref: id },
 });
-async function errors(header: unknown) {
+async function errors(header: unknown, extra: Record<string, unknown> = {}) {
 	const result = await validateDocument({
 		document: {
 			_id: "links",
@@ -65,6 +75,7 @@ async function errors(header: unknown) {
 			_createdAt: "2026-11-01",
 			_updatedAt: "2026-11-01",
 			header,
+			...extra,
 		},
 		workspace,
 		getDocumentExists: async ({ id }) =>
@@ -214,3 +225,22 @@ describe("Page picker and validation", () => {
 		);
 	});
 });
+
+it.each([
+	["narrow", true],
+	["new-story", false],
+])(
+	"checks featured scope against published and draft versions of %s",
+	async (id, invalid) => {
+		const result = await errors(undefined, {
+			_type: "page",
+			publishingScope: ["AU", "NZ"],
+			featuredStory: { _type: "reference", _ref: id },
+		});
+		expect(
+			result.some((marker) =>
+				marker.message.includes("draft and published scope"),
+			),
+		).toBe(invalid);
+	},
+);

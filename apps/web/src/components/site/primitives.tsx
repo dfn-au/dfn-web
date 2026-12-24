@@ -118,7 +118,7 @@ export function Photo({
 	alt?: string;
 	className?: string;
 	priority?: boolean;
-	image?: HomepageImage | null;
+	image?: Omit<HomepageImage, "_type"> | null;
 }) {
 	const src = image?.asset ? urlFor(image).url() : undefined;
 	if (!src) return null;

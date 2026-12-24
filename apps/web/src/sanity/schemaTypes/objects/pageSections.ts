@@ -56,6 +56,52 @@ const section = (
 		},
 	});
 export const pageSections = [
+	defineType({
+		name: "givingChoice",
+		type: "object",
+		fields: [
+			defineField({
+				name: "label",
+				type: "string",
+				validation: (rule) => rule.required(),
+			}),
+			defineField({
+				name: "country",
+				title: "Country Site",
+				type: "string",
+				options: { list: siteOptions },
+				validation: (rule) => rule.required(),
+			}),
+			defineField({
+				name: "destination",
+				type: "string",
+				options: {
+					list: [
+						"Where most needed",
+						"Education",
+						"Healthcare",
+						"Economic empowerment",
+						"Freedom from exploitation",
+					],
+				},
+				validation: (rule) => rule.required(),
+			}),
+			defineField({
+				name: "amount",
+				type: "number",
+				description:
+					"Use local dollars. Leave blank for a supporter-chosen amount.",
+				validation: (rule) => rule.positive().precision(2),
+			}),
+			defineField({
+				name: "frequency",
+				type: "string",
+				options: { list: ["Monthly", "One-off", "Supporter choice"] },
+				validation: (rule) => rule.required(),
+			}),
+		],
+		preview: { select: { title: "label", subtitle: "country" } },
+	}),
 	downloadItem,
 	defineType({
 		name: "sectionImage",
@@ -148,54 +194,7 @@ export const pageSections = [
 			name: "choices",
 			type: "array",
 			validation: (rule) => rule.required().min(1),
-			of: [
-				defineArrayMember({
-					name: "givingChoice",
-					type: "object",
-					fields: [
-						defineField({
-							name: "label",
-							type: "string",
-							validation: (rule) => rule.required(),
-						}),
-						defineField({
-							name: "country",
-							title: "Country Site",
-							type: "string",
-							options: { list: siteOptions },
-							validation: (rule) => rule.required(),
-						}),
-						defineField({
-							name: "destination",
-							type: "string",
-							options: {
-								list: [
-									"Where most needed",
-									"Education",
-									"Healthcare",
-									"Economic empowerment",
-									"Freedom from exploitation",
-								],
-							},
-							validation: (rule) => rule.required(),
-						}),
-						defineField({
-							name: "amount",
-							type: "number",
-							description:
-								"Use local dollars. Leave blank for a supporter-chosen amount.",
-							validation: (rule) => rule.positive().precision(2),
-						}),
-						defineField({
-							name: "frequency",
-							type: "string",
-							options: { list: ["Monthly", "One-off", "Supporter choice"] },
-							validation: (rule) => rule.required(),
-						}),
-					],
-					preview: { select: { title: "label", subtitle: "country" } },
-				}),
-			],
+			of: [defineArrayMember({ type: "givingChoice" })],
 		}),
 	]),
 	section("downloadListSection", "Download list", [

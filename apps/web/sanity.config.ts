@@ -27,12 +27,24 @@ const mainDocuments = defineDocuments([
 		filter: `_id == "${HOME_PAGE_DOCUMENT_ID}"`,
 	},
 	{
-		route: "/:slug",
-		filter: `_type == "page" && slug.current == $slug`,
+		route: "/stories/:slug",
+		filter: '_type == "story" && slug.current == $slug',
 	},
+	{ route: "/:slug", filter: `_type == "page" && slug.current == $slug` },
 ]);
 
 const locations = {
+	story: defineLocations({
+		select: { title: "title", slug: "slug.current" },
+		resolve: (doc) => ({
+			locations: [
+				...(doc?.slug
+					? [{ title: doc.title || "Story", href: `/stories/${doc.slug}` }]
+					: []),
+				{ title: "Stories", href: "/stories" },
+			],
+		}),
+	}),
 	homePage: defineLocations({
 		locations: [{ title: "Home Page", href: "/" }],
 	}),

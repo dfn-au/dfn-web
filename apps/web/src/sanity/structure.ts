@@ -18,6 +18,8 @@ export const createStructure =
 			.items([
 				createSingleton(S, "homePage", "Home Page"),
 				S.divider(),
+				S.documentTypeListItem("story"),
+				S.documentTypeListItem("storyTag"),
 				S.documentTypeListItem("page")
 					.title("Pages")
 					.icon(DocumentTextIcon)

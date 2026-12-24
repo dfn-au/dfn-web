@@ -133,6 +133,28 @@ describe.each([
 		);
 	});
 
+	it("adds only eligible published story URLs and drops the listing after the last story is unpublished", async () => {
+		const story = (id: string, scope: string[], slug: string) => ({
+			...page(id, scope, slug),
+			_type: "story",
+		});
+		const docs = [
+			story("shared-story", ["AU", "NZ"], "one"),
+			story("au-story", ["AU"], "two"),
+			story("drafts.third", ["AU", "NZ"], "three"),
+			story("versions.future.third", ["AU", "NZ"], "four"),
+		];
+		fetchContent.mockImplementation(async (query, params) =>
+			(await evaluate(parse(query), { dataset: docs, params })).get(),
+		);
+		expect((await sitemap()).map((entry) => entry.url)).toEqual([
+			`${origin}/stories/one`,
+			...(country === "AU" ? [`${origin}/stories/two`] : []),
+			`${origin}/stories`,
+		]);
+		docs.splice(0, 2);
+		expect(await sitemap()).toEqual([]);
+	});
 	it("references the production sitemap from robots.txt and excludes private routes", () => {
 		vi.stubEnv("VERCEL_URL", "preview.example");
 		const text = resolveRobots(robots());
