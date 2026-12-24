@@ -12,7 +12,56 @@
             "value": "actionSection"
           }
         },
+        "showOn": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "page"
+              },
+              {
+                "type": "string",
+                "value": "AU"
+              },
+              {
+                "type": "string",
+                "value": "NZ"
+              },
+              {
+                "type": "string",
+                "value": "hidden"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "differentByCountry": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
         "navigationLabel": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -26,6 +75,20 @@
           },
           "optional": true
         },
+        "eyebrowAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "eyebrowNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "headline": {
           "type": "objectAttribute",
           "value": {
@@ -33,7 +96,37 @@
           },
           "optional": true
         },
+        "headlineAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "body": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "inline",
@@ -63,6 +156,50 @@
           },
           "optional": true
         },
+        "linksAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "object",
+              "attributes": {
+                "_key": {
+                  "type": "objectAttribute",
+                  "value": {
+                    "type": "string"
+                  }
+                }
+              },
+              "rest": {
+                "type": "inline",
+                "name": "homepageNavigationLink"
+              }
+            }
+          },
+          "optional": true
+        },
+        "linksNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "object",
+              "attributes": {
+                "_key": {
+                  "type": "objectAttribute",
+                  "value": {
+                    "type": "string"
+                  }
+                }
+              },
+              "rest": {
+                "type": "inline",
+                "name": "homepageNavigationLink"
+              }
+            }
+          },
+          "optional": true
+        },
         "actionTitle": {
           "type": "objectAttribute",
           "value": {
@@ -70,7 +207,37 @@
           },
           "optional": true
         },
+        "actionTitleAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "actionTitleNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "actionBody": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "actionBodyAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "actionBodyNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "inline",
@@ -86,11 +253,160 @@
           },
           "optional": true
         },
+        "primaryActionAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "homepageNavigationLink"
+          },
+          "optional": true
+        },
+        "primaryActionNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "homepageNavigationLink"
+          },
+          "optional": true
+        },
         "secondaryAction": {
           "type": "objectAttribute",
           "value": {
             "type": "inline",
             "name": "homepageNavigationLink"
+          },
+          "optional": true
+        },
+        "secondaryActionAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "homepageNavigationLink"
+          },
+          "optional": true
+        },
+        "secondaryActionNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "homepageNavigationLink"
+          },
+          "optional": true
+        }
+      }
+    }
+  },
+  {
+    "name": "officeSection",
+    "type": "type",
+    "value": {
+      "type": "object",
+      "attributes": {
+        "_type": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string",
+            "value": "officeSection"
+          }
+        },
+        "showOn": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "page"
+              },
+              {
+                "type": "string",
+                "value": "AU"
+              },
+              {
+                "type": "string",
+                "value": "NZ"
+              },
+              {
+                "type": "string",
+                "value": "hidden"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "differentByCountry": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
+        "navigationLabel": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headline": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "body": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
           },
           "optional": true
         }
@@ -110,7 +426,56 @@
             "value": "downloadListSection"
           }
         },
+        "showOn": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "page"
+              },
+              {
+                "type": "string",
+                "value": "AU"
+              },
+              {
+                "type": "string",
+                "value": "NZ"
+              },
+              {
+                "type": "string",
+                "value": "hidden"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "differentByCountry": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
         "navigationLabel": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -124,7 +489,37 @@
           },
           "optional": true
         },
+        "headlineAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "body": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "inline",
@@ -170,6 +565,41 @@
             "value": "givingChoicesSection"
           }
         },
+        "showOn": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "page"
+              },
+              {
+                "type": "string",
+                "value": "AU"
+              },
+              {
+                "type": "string",
+                "value": "NZ"
+              },
+              {
+                "type": "string",
+                "value": "hidden"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "differentByCountry": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
         "navigationLabel": {
           "type": "objectAttribute",
           "value": {
@@ -177,7 +607,35 @@
           },
           "optional": true
         },
+        "navigationLabelAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "headline": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -311,7 +769,56 @@
             "value": "valuesSection"
           }
         },
+        "showOn": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "page"
+              },
+              {
+                "type": "string",
+                "value": "AU"
+              },
+              {
+                "type": "string",
+                "value": "NZ"
+              },
+              {
+                "type": "string",
+                "value": "hidden"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "differentByCountry": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
         "navigationLabel": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -325,6 +832,20 @@
           },
           "optional": true
         },
+        "eyebrowAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "eyebrowNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "headline": {
           "type": "objectAttribute",
           "value": {
@@ -332,7 +853,37 @@
           },
           "optional": true
         },
+        "headlineAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "body": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "inline",
@@ -378,7 +929,56 @@
             "value": "numberedSection"
           }
         },
+        "showOn": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "page"
+              },
+              {
+                "type": "string",
+                "value": "AU"
+              },
+              {
+                "type": "string",
+                "value": "NZ"
+              },
+              {
+                "type": "string",
+                "value": "hidden"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "differentByCountry": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
         "navigationLabel": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -392,7 +992,35 @@
           },
           "optional": true
         },
+        "eyebrowAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "eyebrowNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "headline": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -407,7 +1035,39 @@
           },
           "optional": true
         },
+        "bodyAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
         "link": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "homepageNavigationLink"
+          },
+          "optional": true
+        },
+        "linkAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "homepageNavigationLink"
+          },
+          "optional": true
+        },
+        "linkNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "inline",
@@ -453,7 +1113,56 @@
             "value": "statementSection"
           }
         },
+        "showOn": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "page"
+              },
+              {
+                "type": "string",
+                "value": "AU"
+              },
+              {
+                "type": "string",
+                "value": "NZ"
+              },
+              {
+                "type": "string",
+                "value": "hidden"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "differentByCountry": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
         "navigationLabel": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -467,7 +1176,35 @@
           },
           "optional": true
         },
+        "eyebrowAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "eyebrowNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "headline": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -482,7 +1219,37 @@
           },
           "optional": true
         },
+        "bodyAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
         "statementLabel": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "statementLabelAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "statementLabelNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -496,7 +1263,35 @@
           },
           "optional": true
         },
+        "statementAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "statementNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "attribution": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "attributionAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "attributionNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -519,7 +1314,56 @@
             "value": "imageTextSection"
           }
         },
+        "showOn": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "page"
+              },
+              {
+                "type": "string",
+                "value": "AU"
+              },
+              {
+                "type": "string",
+                "value": "NZ"
+              },
+              {
+                "type": "string",
+                "value": "hidden"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "differentByCountry": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
         "navigationLabel": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -533,6 +1377,20 @@
           },
           "optional": true
         },
+        "eyebrowAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "eyebrowNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "headline": {
           "type": "objectAttribute",
           "value": {
@@ -540,7 +1398,37 @@
           },
           "optional": true
         },
+        "headlineAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "body": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "inline",
@@ -556,6 +1444,22 @@
           },
           "optional": true
         },
+        "imageAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "sectionImage"
+          },
+          "optional": true
+        },
+        "imageNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "sectionImage"
+          },
+          "optional": true
+        },
         "noteTitle": {
           "type": "objectAttribute",
           "value": {
@@ -563,7 +1467,37 @@
           },
           "optional": true
         },
+        "noteTitleAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "noteTitleNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "noteBody": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "noteBodyAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "noteBodyNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "inline",
@@ -586,6 +1520,31 @@
             "type": "string",
             "value": "sectionNavigation"
           }
+        },
+        "showOn": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "page"
+              },
+              {
+                "type": "string",
+                "value": "AU"
+              },
+              {
+                "type": "string",
+                "value": "NZ"
+              },
+              {
+                "type": "string",
+                "value": "hidden"
+              }
+            ]
+          },
+          "optional": true
         },
         "label": {
           "type": "objectAttribute",
@@ -610,7 +1569,56 @@
             "value": "introSection"
           }
         },
+        "showOn": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "page"
+              },
+              {
+                "type": "string",
+                "value": "AU"
+              },
+              {
+                "type": "string",
+                "value": "NZ"
+              },
+              {
+                "type": "string",
+                "value": "hidden"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "differentByCountry": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
         "navigationLabel": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -631,7 +1639,35 @@
           },
           "optional": true
         },
+        "eyebrowAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "eyebrowNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "headline": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -645,7 +1681,35 @@
           },
           "optional": true
         },
+        "accentTextAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "accentTextNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "lead": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "leadAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "leadNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -660,7 +1724,39 @@
           },
           "optional": true
         },
+        "bodyAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
         "image": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "sectionImage"
+          },
+          "optional": true
+        },
+        "imageAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "sectionImage"
+          },
+          "optional": true
+        },
+        "imageNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "inline",
@@ -684,6 +1780,41 @@
             "value": "richTextSection"
           }
         },
+        "showOn": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "page"
+              },
+              {
+                "type": "string",
+                "value": "AU"
+              },
+              {
+                "type": "string",
+                "value": "NZ"
+              },
+              {
+                "type": "string",
+                "value": "hidden"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "differentByCountry": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
         "navigationLabel": {
           "type": "objectAttribute",
           "value": {
@@ -691,7 +1822,37 @@
           },
           "optional": true
         },
+        "navigationLabelAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "body": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "inline",
@@ -715,6 +1876,41 @@
             "value": "pageTitle"
           }
         },
+        "showOn": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "page"
+              },
+              {
+                "type": "string",
+                "value": "AU"
+              },
+              {
+                "type": "string",
+                "value": "NZ"
+              },
+              {
+                "type": "string",
+                "value": "hidden"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "differentByCountry": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
         "navigationLabel": {
           "type": "objectAttribute",
           "value": {
@@ -722,7 +1918,35 @@
           },
           "optional": true
         },
+        "navigationLabelAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "navigationLabelNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "headline": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "headlineNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -745,6 +1969,16 @@
             "value": "sectionItem"
           }
         },
+        "differentByCountry": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
         "title": {
           "type": "objectAttribute",
           "value": {
@@ -752,7 +1986,37 @@
           },
           "optional": true
         },
+        "titleAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "titleNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "body": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "blockContent"
+          },
+          "optional": true
+        },
+        "bodyNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "inline",
@@ -897,6 +2161,16 @@
             "value": "downloadItem"
           }
         },
+        "differentByCountry": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
         "title": {
           "type": "objectAttribute",
           "value": {
@@ -904,7 +2178,35 @@
           },
           "optional": true
         },
+        "titleAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "titleNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "date": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "dateAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "dateNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -943,6 +2245,82 @@
           "optional": true
         },
         "url": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "fileAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "object",
+            "attributes": {
+              "asset": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "inline",
+                  "name": "sanity.fileAsset.reference"
+                },
+                "optional": true
+              },
+              "media": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "unknown"
+                },
+                "optional": true
+              },
+              "_type": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string",
+                  "value": "file"
+                }
+              }
+            }
+          },
+          "optional": true
+        },
+        "urlAU": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "fileNZ": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "object",
+            "attributes": {
+              "asset": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "inline",
+                  "name": "sanity.fileAsset.reference"
+                },
+                "optional": true
+              },
+              "media": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "unknown"
+                },
+                "optional": true
+              },
+              "_type": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string",
+                  "value": "file"
+                }
+              }
+            }
+          },
+          "optional": true
+        },
+        "urlNZ": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -2590,7 +3968,52 @@
         },
         "optional": true
       },
+      "differentByCountry": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "array",
+          "of": {
+            "type": "string"
+          }
+        },
+        "optional": true
+      },
+      "browserTitle": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "browserTitleAU": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "browserTitleNZ": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
       "description": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "descriptionAU": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "descriptionNZ": {
         "type": "objectAttribute",
         "value": {
           "type": "string"
@@ -2767,6 +4190,21 @@
                 "rest": {
                   "type": "inline",
                   "name": "downloadListSection"
+                }
+              },
+              {
+                "type": "object",
+                "attributes": {
+                  "_key": {
+                    "type": "objectAttribute",
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "rest": {
+                  "type": "inline",
+                  "name": "officeSection"
                 }
               }
             ]

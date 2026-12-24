@@ -46,8 +46,8 @@ export async function generateMetadata({
 	const page = await getPage(slug, false);
 	return page
 		? {
-				title: `${page.title} | Dignity Freedom Network`,
-				description: page.description ?? undefined,
+				title: `${page.browserTitle?.trim() || page.title} | Dignity Freedom Network`,
+				description: page.description?.trim() || undefined,
 			}
 		: {};
 }

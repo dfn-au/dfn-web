@@ -35,11 +35,13 @@ export const blockContent = defineType({
 								name: "href",
 								title: "URL",
 								type: "url",
-								validation: (rule) =>
-									rule.uri({
-										allowRelative: true,
-										scheme: ["http", "https", "mailto", "tel"],
-									}),
+								validation: (rule, context) =>
+									context?.hidden
+										? rule.skip()
+										: rule.uri({
+												allowRelative: true,
+												scheme: ["http", "https", "mailto", "tel"],
+											}),
 							}),
 						],
 					}),
@@ -59,8 +61,12 @@ export const blockContent = defineType({
 					type: "string",
 					description:
 						"Describe the image for screen readers and search engines.",
-					validation: (rule) =>
-						rule.required().warning("Alt text is important for accessibility"),
+					validation: (rule, context) =>
+						context?.hidden
+							? rule.skip()
+							: rule
+									.required()
+									.warning("Alt text is important for accessibility"),
 				}),
 				defineField({
 					name: "caption",
