@@ -20,6 +20,13 @@ const heading =
 	"font-display text-[34px] leading-[1.15] font-normal tracking-[-.8px] @desktop:text-[40px]";
 const bodyClass =
 	"max-w-[60ch] text-copy leading-[1.75] text-muted [&_p]:mt-0 [&_p]:mb-5 [&_p:last-child]:mb-0 [&_p]:leading-[1.75]";
+function visibleItems(
+	items: Extract<PageSection, { _type: "valuesSection" }>["items"],
+) {
+	return (items ?? []).filter(
+		(item) => stegaClean(item.title)?.trim() || item.body?.length,
+	);
+}
 function Body({
 	value,
 	className = bodyClass,
@@ -271,7 +278,9 @@ export function RenderSections({
 						);
 					}
 					case "sectionNavigation": {
-						const targets = sections.filter((item) => item.navigationLabel);
+						const targets = sections.filter((item) =>
+							stegaClean(item.navigationLabel)?.trim(),
+						);
 						return targets.length ? (
 							<nav
 								key={id}
@@ -392,7 +401,7 @@ export function RenderSections({
 									/>
 								</div>
 								<ol>
-									{(section.items ?? []).map((item, i) => (
+									{visibleItems(section.items).map((item, i) => (
 										<li
 											key={item._key}
 											className="grid grid-cols-[28px_1fr] gap-4 border-t border-rule py-6 first:pt-0 first:border-t-0 last:pb-0 @tablet:grid-cols-[36px_1fr] @tablet:gap-5"
@@ -434,7 +443,7 @@ export function RenderSections({
 									<Body value={section.body} />
 								</div>
 								<dl className="grid gap-4 @tablet:grid-cols-[repeat(auto-fit,minmax(180px,1fr))] @desktop:gap-8">
-									{(section.items ?? []).map((item) => (
+									{visibleItems(section.items).map((item) => (
 										<div key={item._key} className="border-t border-rule pt-3">
 											<dt className="mb-1 font-display text-[23px] leading-[1.3]">
 												{item.title}

@@ -7,21 +7,23 @@ export type LinkOwner = {
 };
 
 /** Sanity uses keyed paths in the form and can use indexes during validation. */
+function sectionAt(
+	sections: unknown,
+	key: unknown,
+): { showOn?: string } | undefined {
+	if (!Array.isArray(sections)) return;
+	if (typeof key === "number") return sections[key];
+	if (key && typeof key === "object" && "_key" in key)
+		return sections.find((item) => item?._key === key._key);
+}
+
 export function pageSites(
 	document: LinkOwner | undefined,
 	path: readonly unknown[] = [],
 ): readonly CountrySite[] {
 	const scope = document?.publishingScope;
-	const sections = document?.sections;
-	const key = path[1];
 	const section =
-		path[0] === "sections" && Array.isArray(sections)
-			? typeof key === "number"
-				? sections[key]
-				: key && typeof key === "object" && "_key" in key
-					? sections.find((item) => item?._key === key._key)
-					: undefined
-			: undefined;
+		path[0] === "sections" ? sectionAt(document?.sections, path[1]) : undefined;
 	return COUNTRY_SITES.filter(
 		(site) =>
 			(scope == null || (Array.isArray(scope) && scope.includes(site))) &&
@@ -39,14 +41,11 @@ export function linkCountries(
 	if (document?._type === "page") {
 		const sites = pageSites(document, path);
 		// A split link (or list of links) belongs to just one site.
-		return sites.filter(
-			(site) =>
-				!path.some(
-					(part) =>
-						typeof part === "string" &&
-						part.endsWith(site === "AU" ? "NZ" : "AU"),
-				),
-		);
+		const field = path[2];
+		const country =
+			typeof field === "string" &&
+			COUNTRY_SITES.find((site) => field.endsWith(site));
+		return country ? sites.filter((site) => site === country) : sites;
 	}
 	const countryList = path.find(
 		(part) =>

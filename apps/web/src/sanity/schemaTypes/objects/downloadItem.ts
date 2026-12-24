@@ -1,6 +1,7 @@
 import { DocumentTextIcon } from "@sanity/icons/DocumentText";
-import { defineField, defineType, type FileValue } from "sanity";
+import { defineField, defineType } from "sanity";
 import { pageSites } from "../../link-scope";
+import type { DownloadItem } from "../../types";
 import { countryFields } from "../country-fields";
 
 export const downloadItem = defineType({
@@ -52,15 +53,7 @@ export const downloadItem = defineType({
 	validation: (rule, context) =>
 		context?.hidden
 			? rule.skip()
-			: rule.custom<{
-					differentByCountry?: string[];
-					file?: FileValue;
-					url?: string;
-					fileAU?: FileValue;
-					urlAU?: string;
-					fileNZ?: FileValue;
-					urlNZ?: string;
-				}>((value, { document, path }) => {
+			: rule.custom<DownloadItem>((value, { document, path }) => {
 					if (!value) return true;
 					const sites = value.differentByCountry?.includes("resource")
 						? pageSites(document, path ?? [])

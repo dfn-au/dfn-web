@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { evaluate, parse } from "groq-js";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ContentPage } from "@/components/content-page";
 import { PAGE_QUERY, type Page } from "@/sanity/lib/queries";
 import {
@@ -39,6 +39,8 @@ async function read(
 	const html = renderToStaticMarkup(<ContentPage page={page} chrome={null} />);
 	return { page, doc: new DOMParser().parseFromString(html, "text/html") };
 }
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("Bequests on both Country Sites", () => {
 	it.each(["AU", "NZ"])(
@@ -80,7 +82,6 @@ describe("Bequests on both Country Sites", () => {
 				title: `${au ? "Bequests in Australia" : "Bequests"} | Dignity Freedom Network`,
 				description: au ? "Australian bequest guide" : undefined,
 			});
-			vi.unstubAllEnvs();
 		},
 	);
 	it("omits a scoped menu and never revives old shared text, links or files", async () => {
@@ -110,5 +111,28 @@ describe("Bequests on both Country Sites", () => {
 			{ body: null },
 			{ primaryAction: null },
 		]);
+	});
+
+	it("removes empty local items before numbering and skips blank menu labels", async () => {
+		const items = [
+			{
+				_key: "au",
+				_type: "sectionItem",
+				differentByCountry: ["title", "body"],
+				titleAU: "AU only",
+				title: "Old",
+			},
+			{ _key: "both", _type: "sectionItem", title: "Shared item" },
+		];
+		const { doc } = await read("NZ", [
+			{ ...opening, navigationLabel: " " },
+			{ _type: "sectionNavigation", _key: "menu" },
+			{ _type: "numberedSection", _key: "steps", items, headline: "Steps" },
+			{ _type: "valuesSection", _key: "values", items, headline: "Values" },
+		]);
+		expect(doc.querySelector("ol")?.textContent).toBe("01Shared item");
+		expect(doc.querySelectorAll("dt")).toHaveLength(1);
+		expect(doc.querySelector("dt")?.textContent).toBe("Shared item");
+		expect(doc.querySelector('nav[aria-label="On this page"]')).toBeNull();
 	});
 });

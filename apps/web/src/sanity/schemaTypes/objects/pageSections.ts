@@ -2,15 +2,34 @@ import { BlockContentIcon } from "@sanity/icons/BlockContent";
 import { DocumentTextIcon } from "@sanity/icons/DocumentText";
 import { ImageIcon } from "@sanity/icons/Image";
 import { LinkIcon } from "@sanity/icons/Link";
-import { defineArrayMember, defineField, defineType } from "sanity";
+import {
+	type ConditionalPropertyCallbackContext,
+	defineArrayMember,
+	defineField,
+	defineType,
+} from "sanity";
+import { pageSites } from "../../link-scope";
 import {
 	countryFields,
+	SiteInput,
 	sectionScopeLabel,
 	showOn,
 	siteOptions,
 } from "../country-fields";
 import { downloadItem } from "./downloadItem";
 
+// A saved choice keeps its country when a page or section narrows. Leave
+// inactive choices visible in the list so editors know they will return.
+function inactiveChoice({
+	document,
+	path,
+	parent,
+}: ConditionalPropertyCallbackContext) {
+	return (
+		Boolean(parent?.country) &&
+		!pageSites(document, path).includes(parent.country)
+	);
+}
 const text = (name: string, title: string) =>
 	defineField({ name, title, type: "string" });
 const headline = defineField({
@@ -104,7 +123,21 @@ export const pageSections = [
 		type: "object",
 		icon: DocumentTextIcon,
 		fields: countryFields([text("title", "Title"), body()]),
-		preview: { select: { title: "title" } },
+		preview: {
+			select: {
+				title: "title",
+				split: "differentByCountry",
+				au: "titleAU",
+				nz: "titleNZ",
+			},
+			prepare({ title, split, au, nz }) {
+				return {
+					title: split?.includes("title")
+						? [au, nz].filter(Boolean).join(" / ") || "Country-specific item"
+						: title,
+				};
+			},
+		},
 	}),
 	section("pageTitle", "Page title", [headline]),
 	section("richTextSection", "Rich text", [body()]),
@@ -178,8 +211,25 @@ export const pageSections = [
 		defineField({
 			name: "choices",
 			type: "array",
+			title: "Giving choices",
+			description:
+				"Each site shows only its own choices. A site with no choices omits this section.",
 			validation: (rule, context) =>
-				context?.hidden ? rule.skip() : rule.required().min(1),
+				context?.hidden
+					? rule.skip()
+					: rule
+							.required()
+							.min(1)
+							.custom<{ country?: string }[]>((choices, { document, path }) => {
+								const sites = pageSites(document, path);
+								return (
+									!choices?.length ||
+									choices.some((choice) =>
+										sites.some((site) => site === choice.country),
+									) ||
+									"Add a choice for a site showing this section or choose Keep hidden."
+								);
+							}),
 			of: [
 				defineArrayMember({
 					name: "givingChoice",
@@ -187,6 +237,7 @@ export const pageSections = [
 					fields: [
 						defineField({
 							name: "label",
+							hidden: inactiveChoice,
 							type: "string",
 							validation: (rule, context) =>
 								context?.hidden ? rule.skip() : rule.required(),
@@ -196,11 +247,14 @@ export const pageSections = [
 							title: "Country Site",
 							type: "string",
 							options: { list: siteOptions },
+							components: { input: SiteInput },
+							readOnly: inactiveChoice,
 							validation: (rule, context) =>
 								context?.hidden ? rule.skip() : rule.required(),
 						}),
 						defineField({
 							name: "destination",
+							hidden: inactiveChoice,
 							type: "string",
 							options: {
 								list: [
@@ -216,6 +270,7 @@ export const pageSections = [
 						}),
 						defineField({
 							name: "amount",
+							hidden: inactiveChoice,
 							type: "number",
 							description:
 								"Use local dollars. Leave blank for a supporter-chosen amount.",
@@ -224,6 +279,7 @@ export const pageSections = [
 						}),
 						defineField({
 							name: "frequency",
+							hidden: inactiveChoice,
 							type: "string",
 							options: { list: ["Monthly", "One-off", "Supporter choice"] },
 							validation: (rule, context) =>
