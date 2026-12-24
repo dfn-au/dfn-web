@@ -8,6 +8,7 @@ import {
 	defineField,
 	defineType,
 } from "sanity";
+import { COUNTRY_SITES } from "../../../lib/country-site";
 import { pageSites } from "../../link-scope";
 import {
 	countryFields,
@@ -206,7 +207,23 @@ export const pageSections = [
 		defineField({
 			...headline,
 			validation: (rule, context) =>
-				context?.hidden ? rule.skip() : rule.required(),
+				context?.hidden
+					? rule.skip()
+					: rule.custom((value, { parent, path }) => {
+							// A site without a giving choice omits this section, including its local headline.
+							const site = COUNTRY_SITES.find(
+								(site) => path?.at(-1) === `headline${site}`,
+							);
+							const section = parent as { choices?: { country?: string }[] };
+							return (
+								Boolean(value?.trim()) ||
+								(site &&
+									!section.choices?.some(
+										(choice) => choice.country === site,
+									)) ||
+								"Enter a headline for the giving choices."
+							);
+						}),
 		}),
 		defineField({
 			name: "choices",

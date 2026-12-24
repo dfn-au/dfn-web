@@ -21,10 +21,6 @@ const heading =
 	"font-display text-[34px] leading-[1.15] font-normal tracking-[-.8px] @desktop:text-[40px]";
 const bodyClass =
 	"max-w-[60ch] text-copy leading-[1.75] text-muted [&_p]:mt-0 [&_p]:mb-5 [&_p:last-child]:mb-0 [&_p]:leading-[1.75]";
-function openingHeadline(headline: string | null, title: string) {
-	// Keep preview markers on authored text, but ignore them when checking for a blank heading.
-	return stegaClean(headline)?.trim() ? headline : title;
-}
 function visibleItems(
 	items: Extract<PageSection, { _type: "valuesSection" }>["items"],
 ) {
@@ -118,17 +114,32 @@ function Breadcrumb({
 	);
 }
 export function RenderSections({
-	sections,
+	sections: authored,
 	title,
 }: {
 	sections: PageSection[];
 	title: string;
 }) {
+	// Build the menu and neighbouring section spacing from what actually renders.
+	const sections = authored.filter(
+		(section) => section._type !== "richTextSection" || section.body?.length,
+	);
 	return (
 		<>
 			{sections.map((section, index) => {
 				const id = stegaClean(section._key);
 				const titleId = `${id}-title`;
+				// Ignore preview markers when testing for blank text, but keep them on authored headings.
+				const headline =
+					"headline" in section && stegaClean(section.headline)?.trim()
+						? section.headline
+						: null;
+				const subheading = (className = heading) =>
+					headline && (
+						<h2 id={titleId} className={className}>
+							<Headline text={headline} />
+						</h2>
+					);
 				// The opening title/intro is the only h1, regardless of later reordering.
 				const Heading = index === 0 ? "h1" : "h2";
 				let content: ReactNode;
@@ -150,7 +161,7 @@ export function RenderSections({
 									id={titleId}
 									className={`font-display leading-[1.08] font-normal tracking-[-1.2px] ${opensDownloads ? "mb-2 text-[clamp(40px,6cqi,52px)]" : "mb-9 text-[clamp(40px,8cqi,64px)]"}`}
 								>
-									<Headline text={openingHeadline(section.headline, title)} />
+									<Headline text={headline ?? title} />
 								</Heading>
 							</section>
 						);
@@ -174,7 +185,7 @@ export function RenderSections({
 								id={titleId}
 								className="font-display text-[clamp(42px,9cqi,56px)] leading-[1.04] font-medium tracking-[-1.5px] @desktop:text-[64px]"
 							>
-								<Headline text={openingHeadline(section.headline, title)} />
+								<Headline text={headline ?? title} />
 								{section.accentText && (
 									<>
 										<br />
@@ -318,9 +329,7 @@ export function RenderSections({
 											{section.eyebrow}
 										</Eyebrow>
 									)}
-									<h2 id={titleId} className={`${heading} mb-6`}>
-										<Headline text={section.headline} />
-									</h2>
+									{subheading(`${heading} mb-6`)}
 									<Body value={section.body} />
 								</div>
 								<div>
@@ -360,9 +369,7 @@ export function RenderSections({
 											{section.eyebrow}
 										</Eyebrow>
 									)}
-									<h2 id={titleId} className={heading}>
-										<Headline text={section.headline} />
-									</h2>
+									{subheading()}
 									<Body value={section.body} className={`${bodyClass} mt-3`} />
 								</div>
 								{hasAside && (
@@ -397,9 +404,7 @@ export function RenderSections({
 											{section.eyebrow}
 										</Eyebrow>
 									)}
-									<h2 id={titleId} className={`${heading} mb-6`}>
-										<Headline text={section.headline} />
-									</h2>
+									{subheading(`${heading} mb-6`)}
 									<Body value={section.body} />
 									<Link
 										link={section.link}
@@ -448,9 +453,7 @@ export function RenderSections({
 												{section.eyebrow}
 											</Eyebrow>
 										)}
-										<h2 id={titleId} className={heading}>
-											<Headline text={section.headline} />
-										</h2>
+										{subheading()}
 									</div>
 									<Body value={section.body} />
 								</div>
@@ -480,9 +483,7 @@ export function RenderSections({
 							<div
 								className={`${width} border-t border-rule py-10 @desktop:py-14`}
 							>
-								<h2 id={titleId} className={heading}>
-									<Headline text={section.headline} />
-								</h2>
+								{subheading()}
 								<ul className="mt-6 grid gap-x-5 @tablet:grid-cols-2 @desktop:grid-cols-[repeat(auto-fit,minmax(165px,1fr))]">
 									{section.choices?.map((choice) => {
 										const nz = stegaClean(choice.country) === "NZ";
@@ -530,12 +531,9 @@ export function RenderSections({
 							<div
 								className={`${column} pt-7 @desktop:pt-8${index === sections.length - 1 ? " pb-10" : ""}`}
 							>
-								<h2
-									id={titleId}
-									className="mb-2 font-display text-[25px] leading-tight tracking-[-.4px] @desktop:text-[28px]"
-								>
-									<Headline text={section.headline} />
-								</h2>
+								{subheading(
+									"mb-2 font-display text-[25px] leading-tight tracking-[-.4px] @desktop:text-[28px]",
+								)}
 								<Body value={section.body} />
 								<DownloadList downloads={section.downloads} />
 							</div>
@@ -573,9 +571,7 @@ export function RenderSections({
 											{section.eyebrow}
 										</Eyebrow>
 									)}
-									<h2 id={titleId} className={`${heading} mb-2`}>
-										<Headline text={section.headline} />
-									</h2>
+									{subheading(`${heading} mb-2`)}
 									<Body value={section.body} />
 									{Boolean(section.links?.length) && (
 										<div className="mt-5 flex flex-col items-start">
@@ -618,7 +614,7 @@ export function RenderSections({
 					<section
 						id={id}
 						key={id}
-						aria-labelledby={titleId}
+						aria-labelledby={headline ? titleId : undefined}
 						className="scroll-mt-6 wrap-anywhere"
 					>
 						{content}
