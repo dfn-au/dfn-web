@@ -2,9 +2,11 @@ import {
 	type ConditionalPropertyCallbackContext,
 	defineField,
 	type FieldDefinition,
+	type StringInputProps,
+	useFormValue,
 } from "sanity";
 import { COUNTRY_SITE_NAMES, COUNTRY_SITES } from "../../lib/country-site";
-import { pageSites } from "../link-scope";
+import { type LinkOwner, pageSites } from "../link-scope";
 
 export const siteOptions = COUNTRY_SITES.map((site) => ({
 	title: `${COUNTRY_SITE_NAMES[site]} (${site})`,
@@ -42,12 +44,35 @@ export const pagePublishingScope = defineField({
 			),
 });
 
+// Keep an incompatible saved selection visible so the editor can resolve it.
+// Section visibility is limited by the page. Giving choices also respect the section.
+export function SiteInput(props: StringInputProps) {
+	const sectionScope = props.path.at(-1) === "showOn";
+	const path = sectionScope ? [] : props.path;
+	const sites = pageSites(useFormValue([]) as LinkOwner, path);
+	const options = props.schemaType.options;
+	const list = options?.list?.filter((option) => {
+		const value = typeof option === "string" ? option : option.value;
+		return (
+			value === props.value ||
+			!COUNTRY_SITES.some((site) => site === value && !sites.includes(site))
+		);
+	});
+	return props.renderDefault({
+		...props,
+		// Existing sections inherit the page without a stored selection.
+		value: props.value ?? (sectionScope ? "page" : undefined),
+		schemaType: { ...props.schemaType, options: { ...options, list } },
+	});
+}
+
+// Single-site pages still need Keep hidden when a section has no local content.
 export const showOn = defineField({
 	name: "showOn",
 	title: "Show on",
 	type: "string",
 	description:
-		"Follow the page unless this section belongs to one site. Keep hidden saves the section without publishing it.",
+		"Follow the page unless this section belongs to one site. Keep hidden leaves it off both sites.",
 	options: {
 		list: [
 			{ title: "Same sites as page", value: "page" },
@@ -56,8 +81,7 @@ export const showOn = defineField({
 		],
 	},
 	initialValue: "page",
-	hidden: ({ document, value }) =>
-		pageSites(document).length < 2 && (!value || value === "page"),
+	components: { input: SiteInput },
 	validation: (rule) =>
 		rule.custom(
 			(value, { document }) =>

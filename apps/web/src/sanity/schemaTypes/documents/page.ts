@@ -84,11 +84,7 @@ export const page = defineType({
 										section._type === "introSection",
 								);
 								if (openings.length !== 1 || openings[0] !== visible[0])
-									return (
-										"Start with one Page title or Introduction with image section on " +
-										site +
-										"."
-									);
+									return `Start with one Page title or Introduction with image section on ${site}.`;
 							}
 							return true;
 						},

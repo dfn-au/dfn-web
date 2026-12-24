@@ -116,4 +116,70 @@ describe("Country fields in Studio", () => {
 			]),
 		).toEqual(["AU"]);
 	});
+
+	it("only validates links inside the active rich text", async () => {
+		const invalid = [
+			{
+				_key: "p",
+				_type: "block",
+				style: "normal",
+				markDefs: [{ _key: "link", _type: "link", href: "ftp://example.org" }],
+				children: [
+					{ _key: "text", _type: "span", text: "Example", marks: ["link"] },
+				],
+			},
+		];
+		const rich = {
+			_key: "rich",
+			_type: "richTextSection",
+			differentByCountry: ["body"],
+			bodyNZ: invalid,
+		};
+		expect(await errors([opening, rich])).toHaveLength(1);
+		expect(await errors([opening, rich], ["AU"])).toEqual([]);
+		expect(
+			await errors([opening, { ...rich, differentByCountry: [] }]),
+		).toEqual([]);
+		expect(
+			await errors([opening, { ...rich, showOn: "hidden", body: invalid }]),
+		).toEqual([]);
+	});
+	it("keeps saved giving choices for excluded sites without requiring their unfinished fields", async () => {
+		const au = {
+			_key: "au",
+			_type: "givingChoice",
+			country: "AU",
+			label: "Give",
+			frequency: "Monthly",
+			destination: "Education",
+		};
+		const nz = { _key: "nz", _type: "givingChoice", country: "NZ" };
+		const gifts = {
+			_key: "gifts",
+			_type: "givingChoicesSection",
+			headline: "Give",
+			choices: [au, nz],
+		};
+		expect(await errors([opening, gifts], ["AU"])).toEqual([]);
+		expect(await errors([opening, { ...gifts, showOn: "AU" }])).toEqual([]);
+		expect(await errors([opening, gifts])).toHaveLength(3);
+		// Education intentionally offers gifts on just one site of its shared page.
+		const education = { ...gifts, choices: [au] };
+		expect(await errors([opening, education])).toEqual([]);
+		expect(await errors([opening, education], ["NZ"])).toContainEqual(
+			expect.stringContaining("Add a choice"),
+		);
+		const giving = workspace.schema.get("givingChoicesSection");
+		if (giving?.jsonType !== "object")
+			throw new Error("Expected a giving section");
+		const control = giving.fields.find((field) => field.name === "showOn");
+		expect(control?.type.options?.list).toContainEqual({
+			title: "Keep hidden",
+			value: "hidden",
+		});
+		expect(control?.type.hidden).toBeFalsy();
+		expect(
+			await errors([opening, { ...education, showOn: "hidden" }], ["NZ"]),
+		).toEqual([]);
+	});
 });

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { evaluate, parse } from "groq-js";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ContentPage } from "@/components/content-page";
 import { PAGE_QUERY, type Page } from "@/sanity/lib/queries";
 import {
@@ -43,6 +43,8 @@ async function read(
 	return { page, doc: new DOMParser().parseFromString(html, "text/html") };
 }
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe("Bequests on both Country Sites", () => {
 	it.each(["AU", "NZ"])(
 		"resolves the %s heading, metadata, resources and navigation",
@@ -83,7 +85,6 @@ describe("Bequests on both Country Sites", () => {
 				title: `${au ? "Bequests in Australia" : "Bequests"} | Dignity Freedom Network`,
 				description: au ? "Australian bequest guide" : undefined,
 			});
-			vi.unstubAllEnvs();
 		},
 	);
 	it("omits a scoped menu and never revives old shared text, links or files", async () => {
@@ -144,5 +145,46 @@ describe("Bequests on both Country Sites", () => {
 		);
 		const auOnly = { ...homePage, footer: { offices: [auOffice] } };
 		expect((await details("NZ", auOnly)).links).toEqual([]);
+	});
+
+	it("removes empty local items before numbering and skips blank menu labels", async () => {
+		const items = [
+			{
+				_key: "au",
+				_type: "sectionItem",
+				differentByCountry: ["title", "body"],
+				titleAU: "AU only",
+				title: "Old",
+			},
+			{ _key: "both", _type: "sectionItem", title: "Shared item" },
+		];
+		const { doc } = await read("NZ", [
+			{ ...opening, navigationLabel: " " },
+			{ _type: "sectionNavigation", _key: "menu" },
+			{ _type: "numberedSection", _key: "steps", items, headline: "Steps" },
+			{ _type: "valuesSection", _key: "values", items, headline: "Values" },
+		]);
+		expect(doc.querySelector("ol")?.textContent).toBe("01Shared item");
+		expect(doc.querySelectorAll("dt")).toHaveLength(1);
+		expect(doc.querySelector("dt")?.textContent).toBe("Shared item");
+		expect(doc.querySelector('nav[aria-label="On this page"]')).toBeNull();
+	});
+
+	it("omits lists with no visible rows and defaults a blank preview heading to the page title", async () => {
+		const items = [
+			{
+				_key: "only",
+				_type: "sectionItem",
+				titleAU: "AU",
+				differentByCountry: ["title"],
+			},
+		];
+		const { doc } = await read("NZ", [
+			{ ...opening, headlineNZ: ` ${"\u200b".repeat(16)}` },
+			{ _type: "numberedSection", _key: "steps", headline: "Steps", items },
+			{ _type: "valuesSection", _key: "values", headline: "Values", items },
+		]);
+		expect(doc.querySelector("h1")?.textContent).toBe("Bequests");
+		expect(doc.querySelector("ol,dl")).toBeNull();
 	});
 });
