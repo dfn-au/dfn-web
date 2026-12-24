@@ -166,6 +166,18 @@ describe("Country fields in Studio", () => {
 		// Education intentionally offers gifts on just one site of its shared page.
 		const education = { ...gifts, choices: [au] };
 		expect(await errors([opening, education])).toEqual([]);
+		const split = {
+			...education,
+			differentByCountry: ["headline"],
+			headlineAU: "Give in Australia",
+		};
+		expect(await errors([opening, split])).toEqual([]);
+		expect(
+			await errors([
+				opening,
+				{ ...split, choices: [au, { ...au, _key: "nz", country: "NZ" }] },
+			]),
+		).toContainEqual(expect.stringContaining("headline"));
 		expect(await errors([opening, education], ["NZ"])).toContainEqual(
 			expect.stringContaining("Add a choice"),
 		);

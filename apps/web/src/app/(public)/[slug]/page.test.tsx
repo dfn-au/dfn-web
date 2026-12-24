@@ -153,4 +153,30 @@ describe("Bequests on both Country Sites", () => {
 		expect(doc.querySelector("h1")?.textContent).toBe("Bequests");
 		expect(doc.querySelector("ol,dl")).toBeNull();
 	});
+
+	it("links only to rendered rich text and leaves optional blank headings unlabelled", async () => {
+		const { doc } = await read("NZ", [
+			opening,
+			{ _type: "sectionNavigation", _key: "nav" },
+			{
+				_type: "richTextSection",
+				_key: "missing",
+				navigationLabel: "Missing",
+				differentByCountry: ["body"],
+				bodyAU: [{ _type: "block" }],
+			},
+			{
+				_type: "actionSection",
+				_key: "call",
+				differentByCountry: ["headline"],
+				headlineAU: "Call",
+				primaryAction: { label: "Contact", href: "#dh-contact" },
+			},
+		]);
+		expect(doc.querySelector('a[href="#missing"],#missing,h2')).toBeNull();
+		expect(doc.getElementById("call")?.hasAttribute("aria-labelledby")).toBe(
+			false,
+		);
+		expect(doc.getElementById("call")?.textContent).toContain("Contact");
+	});
 });
