@@ -11,6 +11,7 @@ import {
 import { urlFor } from "@/sanity/lib/image";
 import { PageBody } from "../portable-text";
 import { DownloadList } from "./download-list";
+import { OfficeDetails } from "./office-details";
 import type { PageSection, SectionImage, SectionLink } from "./types";
 
 const width =
@@ -417,7 +418,9 @@ export function RenderSections({
 						break;
 					case "valuesSection":
 						content = (
-							<div className="mx-frame bg-sand px-stack-band py-7 @desktop:px-band @desktop:py-8">
+							<div
+								className={`mx-frame bg-sand px-stack-band py-7 @desktop:px-band @desktop:py-8${index === sections.length - 1 ? " mb-10" : ""}`}
+							>
 								<div
 									className={`mb-5 grid gap-3 ${section.body?.length ? "@desktop:grid-cols-2 @desktop:items-end @desktop:gap-14" : ""}`}
 								>
@@ -489,10 +492,19 @@ export function RenderSections({
 							</div>
 						);
 						break;
-					case "downloadListSection":
+					case "downloadListSection": {
+						// Line up with the text column when the list continues it, and with
+						// the full-width sections otherwise.
+						const lead = sections
+							.slice(0, index)
+							.findLast((item) => item._type !== "downloadListSection")?._type;
+						const column =
+							lead === "pageTitle" || lead === "richTextSection"
+								? reading
+								: width;
 						content = (
 							<div
-								className={`${reading} pt-7 @desktop:pt-8${index === sections.length - 1 ? " pb-10" : ""}`}
+								className={`${column} pt-7 @desktop:pt-8${index === sections.length - 1 ? " pb-10" : ""}`}
 							>
 								<h2
 									id={titleId}
@@ -502,6 +514,23 @@ export function RenderSections({
 								</h2>
 								<Body value={section.body} />
 								<DownloadList downloads={section.downloads} />
+							</div>
+						);
+						break;
+					}
+					case "officeSection":
+						if (!section.office) return null;
+						content = (
+							<div
+								className={`${width} grid gap-6 pb-7 @desktop:grid-cols-2 @desktop:gap-14 @desktop:pb-9 ${sections[index - 1]?._type === "introSection" ? "" : "pt-7 @desktop:pt-9"}`}
+							>
+								<div>
+									<h2 id={titleId} className={`${heading} mb-3`}>
+										<Headline text={section.headline} />
+									</h2>
+									<Body value={section.body} />
+								</div>
+								<OfficeDetails office={section.office} />
 							</div>
 						);
 						break;

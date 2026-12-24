@@ -13,9 +13,16 @@ Contact targets the footer on the current page. Unfinished links remain `#`.
 
 Start with a **Page title** or **Introduction with image**, followed by any mix
 of **Rich text**, **Text with image**, **Statement**, **Numbered items**, **Values**,
-**Call to action** and **On this page** sections. Each section retains its own
+**Download list**, **Local office**, **Call to action** and **On this page** sections. Each section retains its own
 responsive design. Add a section navigation label to include it in an On this
 page menu; menu links follow section order and stable section keys.
+
+## Local office
+
+Add a **Local office** section wherever a page asks visitors to get in touch. It
+shows the current site's phone, email and address from **Home Page → Header and
+footer → Footer → Offices**, so one edit there updates the footer and every page
+with this section. Only the headline and text belong to the page.
 
 ## AU and NZ sites
 

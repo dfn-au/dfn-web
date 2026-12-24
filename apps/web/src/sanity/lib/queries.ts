@@ -62,14 +62,18 @@ const HEADER_PROJECTION = `header {
   menuHeading, give, "giveHref": select(defined(givePage) => ${linkHref("givePage", "null")}, ${headerGiveFallback})
 }` as const;
 
+// Office details are authored once, in the footer. Everything that shows them
+// reads the current site's office from there.
+const LOCAL_OFFICE =
+	'offices[country == select($countrySite == "AU" => "Australia", $countrySite == "NZ" => "New Zealand")]';
+const OFFICE_FIELDS = "_key, country, address, phone, tel, email";
+
 const FOOTER_PROJECTION = `footer {
   summary, navigationTitle,
   "navigation": ${menuValue("navigation")}[]{_key, ${LINK_FIELDS}}[defined(href)],
   "legalNavigation": ${menuValue("legalNavigation")}[]{_key, ${LINK_FIELDS}}[defined(href)],
   copyright,
-  offices[country == select($countrySite == "AU" => "Australia", $countrySite == "NZ" => "New Zealand")]{
-    _key, country, address, phone, tel, email
-  }
+  ${LOCAL_OFFICE}{${OFFICE_FIELDS}}
 }` as const;
 
 export const HOME_PAGE_QUERY = defineQuery(
@@ -164,6 +168,10 @@ export const PAGE_QUERY = defineQuery(
           "href": select(defined(${resource("file")}.asset) => ${resource("file")}.asset->url, ${resource("url")}),
           "extension": select(defined(${resource("file")}.asset) => ${resource("file")}.asset->extension)
         }
+      },
+      _type == "officeSection" => {
+        ${field("headline")}, ${field("body")}${RICH_TEXT_PROJECTION},
+        "office": *[_type == "homePage" && _id == "${HOME_PAGE_DOCUMENT_ID}"][0].footer.${LOCAL_OFFICE}[0]{${OFFICE_FIELDS}}
       },
       _type == "actionSection" => {
         ${pageCopy},

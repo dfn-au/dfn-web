@@ -8,6 +8,8 @@ import {
 	bequests,
 	booklet,
 	downloads,
+	homePage,
+	localOffice,
 	opening,
 } from "@/test/fixtures/bequests";
 import { generateMetadata } from "./page";
@@ -30,9 +32,10 @@ vi.mock("@/sanity/lib/live", () => ({
 async function read(
 	countrySite: string,
 	sections: unknown[] = bequests.sections,
+	home: unknown = homePage,
 ) {
 	const result = await evaluate(parse(PAGE_QUERY), {
-		dataset: [{ ...bequests, sections }],
+		dataset: [{ ...bequests, sections }, home],
 		params: { slug: "bequests", countrySite },
 	});
 	const page: Page = await result.get();
@@ -110,5 +113,36 @@ describe("Bequests on both Country Sites", () => {
 			{ body: null },
 			{ primaryAction: null },
 		]);
+	});
+	it("shows the current site's footer office, following later edits to it", async () => {
+		const sections = [opening, localOffice];
+		const details = async (site: string, home?: unknown) => {
+			const { doc } = await read(site, sections, home);
+			return {
+				text: doc.querySelector("#office address")?.textContent,
+				links: Array.from(doc.querySelectorAll("#office a"), (a) =>
+					a.getAttribute("href"),
+				),
+			};
+		};
+		const au = await details("AU");
+		expect(au.links).toEqual(["tel:1800000000", "mailto:au@example.org"]);
+		expect(au.text).toContain("Australia address");
+		const nz = await details("NZ");
+		expect(nz.links).toEqual(["tel:+64200000000", "mailto:nz@example.org"]);
+		expect(nz.text).toContain("New Zealand address");
+
+		const [auOffice, nzOffice] = homePage.footer.offices;
+		const moved = {
+			...homePage,
+			footer: {
+				offices: [auOffice, { ...nzOffice, email: "new@example.org" }],
+			},
+		};
+		expect((await details("NZ", moved)).links).toContain(
+			"mailto:new@example.org",
+		);
+		const auOnly = { ...homePage, footer: { offices: [auOffice] } };
+		expect((await details("NZ", auOnly)).links).toEqual([]);
 	});
 });

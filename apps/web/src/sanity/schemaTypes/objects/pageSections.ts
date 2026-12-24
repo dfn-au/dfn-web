@@ -253,6 +253,16 @@ export const pageSections = [
 				context?.hidden ? rule.skip() : rule.required().min(1),
 		}),
 	]),
+	section("officeSection", "Local office", [
+		defineField({
+			...headline,
+			description:
+				"Each site shows its own office phone, email and address below this headline. Edit those details under Home Page → Header and footer → Footer → Offices.",
+			validation: (rule, context) =>
+				context?.hidden ? rule.skip() : rule.required(),
+		}),
+		body(),
+	]),
 	section("actionSection", "Call to action", [
 		...copy,
 		defineField({
@@ -279,4 +289,5 @@ export const pageSectionNames = [
 	"actionSection",
 	"givingChoicesSection",
 	"downloadListSection",
+	"officeSection",
 ];
